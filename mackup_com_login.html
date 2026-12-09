@@ -1,0 +1,2930 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Prefeito — Plataforma Colaborativa de Participação Cidadã</title>
+
+  <!-- Tipografia Oficial: Manrope (Títulos) + Inter (Interface e Textos) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            resolve: {
+              primary: '#123F3A',      /* Verde escuro institucional */
+              action: '#16866A',       /* Verde ações e botões */
+              actionHover: '#116B54',
+              mint: '#79C9A5',         /* Verde menta destaques */
+              bg: '#F0F6F1',           /* Verde muito claro fundo */
+              surface: '#FFFFFF',      /* Branco superfícies */
+              text: '#24352F',         /* Verde acinzentado escuro texto */
+              muted: '#52665E',
+              border: '#D5E2DA'
+            }
+          },
+          fontFamily: {
+            display: ['Manrope', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'sans-serif']
+          },
+          boxShadow: {
+            card: '0 2px 10px -2px rgba(18, 63, 58, 0.07), 0 1px 3px -1px rgba(18, 63, 58, 0.04)',
+            phone: '0 24px 60px -12px rgba(18, 63, 58, 0.28), 0 0 0 1px rgba(18, 63, 58, 0.08)',
+            nav: '0 -4px 16px -4px rgba(18, 63, 58, 0.08)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos globais mínimos e barra de rolagem discreta */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #24352F;
+      background-color: #E4EDE7;
+      margin: 0;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Manrope', 'Inter', sans-serif;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(18, 63, 58, 0.18);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(18, 63, 58, 0.32);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    /* Padrão de grade urbana para o mapa interativo */
+    .urban-map-grid {
+      background-color: #E7F0EA;
+      background-image:
+        linear-gradient(to right, rgba(18, 63, 58, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(18, 63, 58, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ======================================================================= -->
+  <!-- BARRA SUPERIOR DE DEMONSTRAÇÃO (ALTERNA ENTRE APP CIDADÃO E PAINEL ADMIN) -->
+  <!-- ======================================================================= -->
+  <header class="bg-resolve-primary text-white px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 sticky top-0 z-40">
+    <!-- Identidade Visual Compacta -->
+    <div class="flex items-center gap-2.5">
+      <svg class="w-8 h-8 shrink-0" viewBox="0 0 120 110" fill="none" aria-hidden="true">
+        <path d="M12 48C12 44.5 14 41.5 17 39.8L29 33C32.5 31 36.8 33.5 36.8 37.5V67C27 72 19 78.5 13.5 85.5C12.5 82.5 12 79 12 75V48Z" fill="#2A7B73"/>
+        <path d="M42 24C42 20.5 44 17.3 47 15.6L61 7.6C64.5 5.6 68.8 8.1 68.8 12.1V55.5C59 57.5 50 60.5 42 64.2V24Z" fill="#3B938A"/>
+        <path d="M74 33C74 29 78.3 26.5 81.8 28.5L96 36.6C99 38.3 101 41.4 101 44.9V54.5C92 53.5 83 53.5 74 54.5V33Z" fill="#79C9A5"/>
+        <path d="M17 89C32 67 64 57 104 61V69C68 66 42 76 34 102C26.5 101 20.5 96 17 89Z" fill="#2E9B73"/>
+        <path d="M40 102C47 81 71 73 104 75C102 91 88 102 71 102H40Z" fill="#79C9A5"/>
+      </svg>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-display font-extrabold text-sm sm:text-base tracking-tight">Meu Prefeito</span>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-resolve-mint">MVP Interativo</span>
+        </div>
+        <p class="text-[11px] text-white/75 hidden sm:block">A cidade informa. A comunidade acompanha.</p>
+      </div>
+    </div>
+
+    <!-- Alternador de Perspectiva: Cidadão vs. Administrador -->
+    <div class="flex items-center bg-black/25 p-1 rounded-xl border border-white/10" role="tablist" aria-label="Alternar visualização">
+      <button id="btnModeCitizen" onclick="switchMode('citizen')" role="tab" aria-selected="true"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-resolve-action text-white shadow-xs">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+        </svg>
+        <span>App do Cidadão</span>
+      </button>
+      <button id="btnModeAdmin" onclick="switchMode('admin')" role="tab" aria-selected="false"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-white/80 hover:text-white">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/>
+        </svg>
+        <span>Painel Admin</span>
+      </button>
+    </div>
+
+    <!-- Ações Rápidas: Login / Cadastro e Reset -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="topAuthButton" onclick="openAuthScreen('login')" title="Abrir tela de Login e Cadastro"
+        class="text-xs font-semibold text-resolve-mint hover:text-white px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-resolve-mint/30 transition flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="10 17 15 12 10 7" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="15" y1="12" x2="3" y2="12" stroke-linecap="round"/>
+        </svg>
+        <span id="topAuthLabel">Login / Cadastro</span>
+      </button>
+
+      <button onclick="resetDemoData()" title="Restaurar dados iniciais da demonstração"
+        class="hidden md:flex text-xs font-medium text-white/80 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-white/10 transition items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M3 3v5h5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Resetar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- FEEDBACK / TOAST GLOBAL (SEM ALERTAS NATIVOS)                           -->
+  <!-- ======================================================================= -->
+  <div id="toastContainer" aria-live="polite" class="fixed bottom-24 sm:bottom-6 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ======================================================================= -->
+  <!-- ÁREA PRINCIPAL DO APLICATIVO                                            -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- MODO 1: APP DO CIDADÃO (MOBILE-FIRST FRAME)                           -->
+    <!-- ===================================================================== -->
+    <section id="citizenShell" class="flex-1 flex flex-col items-center justify-center sm:py-6 sm:px-4">
+      <div class="w-full sm:max-w-[420px] flex-1 sm:flex-initial sm:h-[812px] sm:max-h-[calc(100vh-96px)] bg-resolve-bg sm:rounded-[34px] sm:shadow-phone sm:border-[6px] sm:border-[#1B2B26] flex flex-col overflow-hidden relative">
+
+        <!-- Conteúdo Rolável das Telas do Cidadão -->
+        <div id="citizenContent" class="flex-1 overflow-y-auto custom-scroll pb-24 bg-resolve-bg">
+          <!-- Renderizado dinamicamente via JS -->
+        </div>
+
+        <!-- Navegação Inferior Fixa (Ordem: Perfil | Minhas | Início (destacado central) | Explorar | Registrar) -->
+        <nav id="citizenBottomNav" aria-label="Navegação principal do cidadão"
+          class="bg-white border-t border-resolve-border px-1.5 py-1.5 flex items-center justify-around shrink-0 shadow-nav z-30">
+
+          <!-- 1. Perfil (Esquerda) -->
+          <button onclick="navigateCitizen('profile')" data-nav="profile"
+            class="citizen-nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-resolve-muted hover:text-resolve-primary transition min-w-[56px]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span class="text-[11px] font-medium mt-0.5">Perfil</span>
+          </button>
+
+          <!-- 2. Minhas -->
+          <button onclick="navigateCitizen('my')" data-nav="my"
+            class="citizen-nav-btn relative flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-resolve-muted hover:text-resolve-primary transition min-w-[56px]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="navMyBadge" class="hidden absolute top-1 right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">1</span>
+            <span class="text-[11px] font-medium mt-0.5">Minhas</span>
+          </button>
+
+          <!-- 3. Início (Centro com destaque suave de centralização) -->
+          <button onclick="navigateCitizen('home')" data-nav="home"
+            class="citizen-nav-btn flex flex-col items-center justify-center py-1.5 px-3.5 rounded-2xl bg-[#E6F2EC] border border-resolve-mint/60 text-resolve-primary font-semibold shadow-xs transition min-w-[66px]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="text-[11px] font-bold mt-0.5">Início</span>
+          </button>
+
+          <!-- 4. Explorar -->
+          <button onclick="navigateCitizen('explore')" data-nav="explore"
+            class="citizen-nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-resolve-muted hover:text-resolve-primary transition min-w-[56px]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65" stroke-linecap="round"/>
+            </svg>
+            <span class="text-[11px] font-medium mt-0.5">Explorar</span>
+          </button>
+
+          <!-- 5. Registrar (Direita, ícone levemente destacado) -->
+          <button onclick="startNewReport()" data-nav="create"
+            class="citizen-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-resolve-primary hover:opacity-95 transition min-w-[60px]">
+            <span class="w-8 h-8 rounded-xl bg-resolve-action text-white flex items-center justify-center shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                <line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="text-[11px] font-semibold text-resolve-action mt-0.5">Registrar</span>
+          </button>
+        </nav>
+
+        <!-- Modal Interno do App do Cidadão -->
+        <div id="citizenModalBackdrop" onclick="if(event.target===this) closeCitizenModal()"
+          class="hidden absolute inset-0 bg-black/50 z-40 flex items-end sm:items-center justify-center p-3">
+          <div id="citizenModalContent" class="w-full bg-white rounded-2xl p-4 sm:p-5 shadow-xl max-h-[86%] overflow-y-auto custom-scroll fade-in">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODO 2: PAINEL ADMINISTRATIVO (DESKTOP-FIRST RESPONSIVO)              -->
+    <!-- ===================================================================== -->
+    <section id="adminShell" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+      <div id="adminContent" class="space-y-6">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+
+      <!-- Modal do Painel Administrativo -->
+      <div id="adminModalBackdrop" onclick="if(event.target===this) closeAdminModal()"
+        class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div id="adminModalContent" class="w-full max-w-xl bg-white rounded-2xl p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto custom-scroll fade-in">
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. CATÁLOGO DE CATEGORIAS, IMAGENS URBANAS E STATUS SEMÂNTICOS
+       ========================================================================= */
+    const CATEGORIES = [
+      { id: 'vias', label: 'Buracos e vias', shortLabel: 'Buraco na via' },
+      { id: 'iluminacao', label: 'Iluminação pública', shortLabel: 'Iluminação' },
+      { id: 'limpeza', label: 'Limpeza urbana', shortLabel: 'Limpeza urbana' },
+      { id: 'calcadas', label: 'Calçadas e acessibilidade', shortLabel: 'Calçada' },
+      { id: 'drenagem', label: 'Drenagem urbana', shortLabel: 'Drenagem' },
+      { id: 'espacos', label: 'Espaços públicos', shortLabel: 'Espaço público' }
+    ];
+
+    const HERO_CITY_IMAGE = 'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=960&q=80';
+
+    const SAMPLE_PHOTOS = {
+      buracoAntes: 'https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&w=800&q=80',
+      buracoDepois: 'https://images.unsplash.com/photo-1584467735867-4297ae2ebcee?auto=format&fit=crop&w=800&q=80',
+      iluminacaoAntes: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=800&q=80',
+      iluminacaoDepois: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=800&q=80',
+      lixoAntes: 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=800&q=80',
+      calcadaAntes: 'https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=800&q=80',
+      bueiroAntes: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80',
+      pracaAntes: 'https://images.unsplash.com/photo-1496568816309-51d7c20e3b21?auto=format&fit=crop&w=800&q=80'
+    };
+
+    const STATUS_CONFIG = {
+      'Recebida': {
+        bg: 'bg-slate-100',
+        text: 'text-slate-700',
+        border: 'border-slate-200',
+        pin: '#475569',
+        icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>'
+      },
+      'Em análise': {
+        bg: 'bg-amber-100',
+        text: 'text-amber-900',
+        border: 'border-amber-200',
+        pin: '#D97706',
+        icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>'
+      },
+      'Em execução': {
+        bg: 'bg-blue-100',
+        text: 'text-blue-900',
+        border: 'border-blue-200',
+        pin: '#2563EB',
+        icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
+      },
+      'Aguardando validação': {
+        bg: 'bg-[#D9F5E8]',
+        text: 'text-resolve-primary',
+        border: 'border-resolve-mint',
+        pin: '#16866A',
+        icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
+      },
+      'Validada': {
+        bg: 'bg-emerald-100',
+        text: 'text-emerald-900',
+        border: 'border-emerald-200',
+        pin: '#059669',
+        icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11.2 14.2 15.5 9.8"/></svg>'
+      },
+      'Contestada': {
+        bg: 'bg-rose-100',
+        text: 'text-rose-900',
+        border: 'border-rose-200',
+        pin: '#E11D48',
+        icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+      }
+    };
+
+    const REQUIRED_VALIDATIONS_QUORUM = 2;
+
+    /* =========================================================================
+       2. USUÁRIOS E ESTADO REATIVO DA APLICAÇÃO
+       ========================================================================= */
+    const INITIAL_DEMO_USERS = [
+      { id: 'usr-mariana', name: 'Mariana Costa', email: 'mariana.costa@email.com', initials: 'MC', role: 'Cidadã', neighborhood: 'Centro' },
+      { id: 'usr-carlos', name: 'Carlos Eduardo', email: 'carlos.eduardo@email.com', initials: 'CE', role: 'Cidadão', neighborhood: 'Av. Brasil • Centro' },
+      { id: 'usr-ana', name: 'Ana Beatriz', email: 'ana.beatriz@email.com', initials: 'AB', role: 'Cidadã', neighborhood: 'São José' }
+    ];
+
+    function getInitials(fullName) {
+      const parts = (fullName || 'Cidadao').trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function getActiveUser() {
+      if (!appState.isAuthenticated) return null;
+      return appState.users.find(u => u.id === appState.activeUserId) || appState.users[0];
+    }
+
+    /* Garante compatibilidade caso qualquer trecho consulte CURRENT_USER */
+    Object.defineProperty(window, 'CURRENT_USER', {
+      get() {
+        return getActiveUser() || appState.users[0];
+      }
+    });
+
+    function getInitialOccurrences() {
+      return [
+        {
+          id: 'OCC-104',
+          title: 'Buraco profundo na faixa direita da Av. Brasil',
+          categoryId: 'vias',
+          description: 'Buraco de aproximadamente 60 cm próximo à faixa de pedestres em frente ao número 420. Carros estão desviando bruscamente para a pista ao lado.',
+          neighborhood: 'Centro',
+          address: 'Av. Brasil, altura do nº 420 — Centro',
+          distanceLabel: 'A 350 m',
+          relativeTime: 'há 2h',
+          createdAt: 'Hoje, 07:40',
+          status: 'Aguardando validação',
+          photoBefore: SAMPLE_PHOTOS.buracoAntes,
+          createdById: 'usr-carlos',
+          createdByName: 'Carlos Eduardo',
+          confirmationsCount: 14,
+          confirmedByUserIds: ['usr-carlos', 'usr-mariana', 'usr-ana'],
+          mapCoords: { x: 46, y: 42 },
+          solution: {
+            description: 'Equipe de tapa-buracos realizou recorte do asfalto danificado, compactação da base e aplicação de massa asfáltica a quente.',
+            photoAfter: SAMPLE_PHOTOS.buracoDepois,
+            submittedAt: 'Hoje, 09:15',
+            submittedBy: 'Gestão Urbana (Infraestrutura)',
+            validatedByUserIds: ['usr-ana']
+          },
+          contestation: null,
+          timeline: [
+            { status: 'Recebida', date: 'Ontem, 16:20', actor: 'Carlos Eduardo (Cidadão)', note: 'Registro inicial enviado com fotografia e localização.' },
+            { status: 'Em análise', date: 'Ontem, 17:05', actor: 'Gestão Urbana', note: 'Vistoria técnica agendada para a via.' },
+            { status: 'Em execução', date: 'Hoje, 08:00', actor: 'Equipe de Conservação Viária', note: 'Equipe deslocada para recomposição asfáltica.' },
+            { status: 'Aguardando validação', date: 'Hoje, 09:15', actor: 'Gestão Urbana', note: 'Serviço finalizado e foto posterior anexada. Aguardando validação da comunidade.' }
+          ]
+        },
+        {
+          id: 'OCC-103',
+          title: 'Poste com luminária apagada na Praça São José',
+          categoryId: 'iluminacao',
+          description: 'Luminária LED piscando e apagando completamente à noite no trecho próximo ao ponto de ônibus da Praça São José.',
+          neighborhood: 'São José',
+          address: 'Praça São José, lado oeste — São José',
+          distanceLabel: 'A 780 m',
+          relativeTime: 'há 4h',
+          createdAt: 'Ontem, 20:10',
+          status: 'Validada',
+          photoBefore: SAMPLE_PHOTOS.iluminacaoAntes,
+          createdById: 'usr-mariana',
+          createdByName: 'Mariana Costa',
+          confirmationsCount: 9,
+          confirmedByUserIds: ['usr-mariana', 'usr-carlos'],
+          mapCoords: { x: 68, y: 34 },
+          solution: {
+            description: 'Substituição do relé fotoelétrico e da luminária LED de 120W.',
+            photoAfter: SAMPLE_PHOTOS.iluminacaoDepois,
+            submittedAt: 'Hoje, 06:30',
+            submittedBy: 'Manutenção Elétrica',
+            validatedByUserIds: ['usr-carlos', 'usr-ana']
+          },
+          contestation: null,
+          timeline: [
+            { status: 'Recebida', date: 'Ontem, 20:10', actor: 'Mariana Costa (Cidadã)', note: 'Ocorrência registrada com foto noturna.' },
+            { status: 'Em execução', date: 'Hoje, 05:50', actor: 'Manutenção Elétrica', note: 'Troca do conjunto óptico iniciada.' },
+            { status: 'Aguardando validação', date: 'Hoje, 06:30', actor: 'Manutenção Elétrica', note: 'Luminária restabelecida.' },
+            { status: 'Validada', date: 'Hoje, 08:45', actor: 'Comunidade (2 confirmações independentes)', note: 'Resolução confirmada pelos moradores.' }
+          ]
+        },
+        {
+          id: 'OCC-102',
+          title: 'Acúmulo de entulho e sacos na esquina da Rua das Acácias',
+          categoryId: 'limpeza',
+          description: 'Descarte irregular de restos de poda e sacos de lixo obstruindo parte da calçada.',
+          neighborhood: 'Jardim América',
+          address: 'Rua das Acácias com Rua Ipê — Jardim América',
+          distanceLabel: 'A 1,1 km',
+          relativeTime: 'há 6h',
+          createdAt: 'Hoje, 05:30',
+          status: 'Em análise',
+          photoBefore: SAMPLE_PHOTOS.lixoAntes,
+          createdById: 'usr-ana',
+          createdByName: 'Ana Beatriz',
+          confirmationsCount: 6,
+          confirmedByUserIds: ['usr-ana'],
+          mapCoords: { x: 28, y: 63 },
+          solution: null,
+          contestation: null,
+          timeline: [
+            { status: 'Recebida', date: 'Hoje, 05:30', actor: 'Ana Beatriz (Cidadã)', note: 'Registro enviado com foto.' },
+            { status: 'Em análise', date: 'Hoje, 07:10', actor: 'Limpeza Urbana', note: 'Roteiro de coleta extraordinária em programação.' }
+          ]
+        },
+        {
+          id: 'OCC-101',
+          title: 'Calçada com piso solto e degrau sem rampa',
+          categoryId: 'calcadas',
+          description: 'Placas de concreto quebradas dificultando passagem de cadeirantes e carrinhos de bebê.',
+          neighborhood: 'Centro',
+          address: 'Rua Marechal Deodoro, 185 — Centro',
+          distanceLabel: 'A 520 m',
+          relativeTime: 'há 1d',
+          createdAt: 'Ontem, 11:00',
+          status: 'Em execução',
+          photoBefore: SAMPLE_PHOTOS.calcadaAntes,
+          createdById: 'usr-mariana',
+          createdByName: 'Mariana Costa',
+          confirmationsCount: 11,
+          confirmedByUserIds: ['usr-mariana', 'usr-ana'],
+          mapCoords: { x: 54, y: 56 },
+          solution: null,
+          contestation: null,
+          timeline: [
+            { status: 'Recebida', date: 'Ontem, 11:00', actor: 'Mariana Costa (Cidadã)', note: 'Ocorrência registrada.' },
+            { status: 'Em análise', date: 'Ontem, 14:20', actor: 'Obras Públicas', note: 'Avaliação de acessibilidade concluída.' },
+            { status: 'Em execução', date: 'Hoje, 08:30', actor: 'Equipe de Passeios Públicos', note: 'Nivelamento do piso e instalação de piso tátil em andamento.' }
+          ]
+        },
+        {
+          id: 'OCC-100',
+          title: 'Bueiro obstruído causando poça em dias de chuva',
+          categoryId: 'drenagem',
+          description: 'Grelha entupida por folhas e sedimentos na esquina da Av. Rio Branco.',
+          neighborhood: 'Vila Nova',
+          address: 'Av. Rio Branco, 910 — Vila Nova',
+          distanceLabel: 'A 1,4 km',
+          relativeTime: 'há 2d',
+          createdAt: 'Há 2 dias',
+          status: 'Contestada',
+          photoBefore: SAMPLE_PHOTOS.bueiroAntes,
+          createdById: 'usr-carlos',
+          createdByName: 'Carlos Eduardo',
+          confirmationsCount: 8,
+          confirmedByUserIds: ['usr-carlos', 'usr-mariana'],
+          mapCoords: { x: 74, y: 70 },
+          solution: {
+            description: 'Limpeza superficial da grelha externa realizada pela equipe de varrição.',
+            photoAfter: SAMPLE_PHOTOS.bueiroAntes,
+            submittedAt: 'Ontem, 15:00',
+            submittedBy: 'Drenagem Urbana',
+            validatedByUserIds: []
+          },
+          contestation: {
+            reason: 'A grelha externa foi varrida, mas a caixa interna continua entupida e a água ainda empoça quando chove.',
+            contestedBy: 'Mariana Costa',
+            contestedAt: 'Ontem, 18:10',
+            photoContestation: SAMPLE_PHOTOS.bueiroAntes
+          },
+          timeline: [
+            { status: 'Recebida', date: 'Há 2 dias', actor: 'Carlos Eduardo (Cidadão)', note: 'Registro inicial enviado.' },
+            { status: 'Em execução', date: 'Ontem, 13:00', actor: 'Drenagem Urbana', note: 'Equipe enviada ao local.' },
+            { status: 'Aguardando validação', date: 'Ontem, 15:00', actor: 'Drenagem Urbana', note: 'Solução registrada pelo responsável.' },
+            { status: 'Contestada', date: 'Ontem, 18:10', actor: 'Mariana Costa (Cidadã)', note: 'Contestação registrada: caixa interna segue obstruída.' }
+          ]
+        }
+      ];
+    }
+
+    let appState = {
+      mode: 'citizen', // 'citizen' | 'admin'
+      isAuthenticated: true,
+      users: [...INITIAL_DEMO_USERS],
+      activeUserId: 'usr-mariana',
+      citizenRoute: 'home', // 'home' | 'explore' | 'create' | 'detail' | 'my' | 'profile' | 'auth'
+      postAuthRedirect: null,
+      selectedOccurrenceId: null,
+      occurrences: getInitialOccurrences(),
+      auth: {
+        mode: 'login', // 'login' | 'register' | 'forgot'
+        registerStep: 1,
+        contextMessage: '',
+        loginEmail: 'mariana.costa@email.com',
+        loginPassword: '••••••••',
+        showPassword: false,
+        regName: '',
+        regEmail: '',
+        regNeighborhood: '',
+        regPassword: '',
+        regPasswordConfirm: '',
+        regAcceptedTerms: true,
+        forgotEmail: '',
+        forgotSent: false
+      },
+      exploreView: 'list', // 'list' | 'map'
+      exploreSearch: '',
+      exploreCategory: 'all',
+      exploreStatus: 'all',
+      selectedMapOccurrenceId: 'OCC-104',
+      myTab: 'all', // 'all' | 'created' | 'confirmed'
+      wizard: {
+        step: 1,
+        photoDataUrl: '',
+        photoLabel: '',
+        title: '',
+        categoryId: 'vias',
+        description: '',
+        neighborhood: '',
+        address: '',
+        mapCoords: { x: 50, y: 48 },
+        gpsObtained: false,
+        ignoreDuplicateWarning: false
+      },
+      adminSearch: '',
+      adminCategory: 'all',
+      adminStatus: 'all'
+    };
+
+    /* =========================================================================
+       3. FUNÇÕES UTILITÁRIAS E COMPONENTES REUTILIZÁVEIS
+       ========================================================================= */
+    function getCategory(id) {
+      return CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderStatusBadge(status, size = 'sm') {
+      const cfg = STATUS_CONFIG[status] || STATUS_CONFIG['Recebida'];
+      const pad = size === 'xs' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs';
+      return `
+        <span class="inline-flex items-center gap-1.5 rounded-full font-semibold border ${cfg.bg} ${cfg.text} ${cfg.border} ${pad} whitespace-nowrap">
+          ${cfg.icon}
+          <span>${status}</span>
+        </span>
+      `;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-resolve-primary text-white border-resolve-mint/40',
+        warning: 'bg-amber-900 text-white border-amber-400/40',
+        danger: 'bg-rose-900 text-white border-rose-400/40'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium fade-in ${styles[type] || styles.success}`;
+      toast.innerHTML = `
+        <svg class="w-4 h-4 text-resolve-mint shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    function updateHeaderAndIndicators() {
+      const user = getActiveUser();
+      const topLabel = document.getElementById('topAuthLabel');
+      if (topLabel) {
+        topLabel.textContent = user ? user.name.split(' ')[0] : 'Login / Cadastro';
+      }
+
+      const pendingCount = appState.occurrences.filter(o =>
+        o.status === 'Aguardando validação' &&
+        (!user || !o.solution?.validatedByUserIds?.includes(user.id))
+      ).length;
+
+      const dot = document.getElementById('citizenPendingDot');
+      const navBadge = document.getElementById('navMyBadge');
+      if (dot) {
+        dot.classList.toggle('hidden', pendingCount === 0);
+      }
+      if (navBadge) {
+        if (pendingCount > 0) {
+          navBadge.textContent = pendingCount;
+          navBadge.classList.remove('hidden');
+        } else {
+          navBadge.classList.add('hidden');
+        }
+      }
+    }
+
+    /* =========================================================================
+       4. MODAIS, DRAWERS E CONTROLE DE AUTENTICAÇÃO
+       ========================================================================= */
+    function openCitizenModal(html) {
+      const backdrop = document.getElementById('citizenModalBackdrop');
+      const content = document.getElementById('citizenModalContent');
+      if (!backdrop || !content) return;
+      content.innerHTML = html;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeCitizenModal() {
+      const backdrop = document.getElementById('citizenModalBackdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    function openAdminModal(html) {
+      const backdrop = document.getElementById('adminModalBackdrop');
+      const content = document.getElementById('adminModalContent');
+      if (!backdrop || !content) return;
+      content.innerHTML = html;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeAdminModal() {
+      const backdrop = document.getElementById('adminModalBackdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    function openNotificationsDrawer() {
+      const user = getActiveUser();
+      const pending = appState.occurrences.filter(o =>
+        o.status === 'Aguardando validação' &&
+        (!user || !o.solution?.validatedByUserIds?.includes(user.id))
+      );
+      const recent = appState.occurrences.slice(0, 4);
+
+      openCitizenModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-resolve-border pb-3">
+            <div>
+              <h2 class="font-display font-bold text-base text-resolve-text">Atualizações da comunidade</h2>
+              <p class="text-xs text-resolve-muted">Acompanhe validações pendentes e mudanças de status</p>
+            </div>
+            <button onclick="closeCitizenModal()" class="text-xs font-semibold text-resolve-muted hover:text-resolve-text px-2 py-1">Fechar</button>
+          </div>
+
+          ${pending.length > 0 ? `
+            <div class="space-y-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-resolve-action block">Aguardando sua validação (${pending.length})</span>
+              ${pending.map(o => `
+                <button onclick="closeCitizenModal(); openOccurrenceDetail('${o.id}');"
+                  class="w-full text-left p-3 rounded-xl bg-[#E6F4EC] border border-resolve-mint hover:bg-[#D9F0E3] transition">
+                  <p class="font-semibold text-xs text-resolve-primary">${escapeHtml(o.title)}</p>
+                  <p class="text-[11px] text-resolve-muted mt-0.5">${escapeHtml(o.neighborhood)} • Clique para comparar Antes e Depois</p>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="space-y-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-resolve-muted block">Últimas movimentações</span>
+            ${recent.map(o => `
+              <button onclick="closeCitizenModal(); openOccurrenceDetail('${o.id}');"
+                class="w-full text-left p-2.5 rounded-xl border border-resolve-border hover:bg-resolve-bg/60 flex items-center justify-between gap-2 transition">
+                <div class="min-w-0">
+                  <p class="font-semibold text-xs text-resolve-text truncate">${escapeHtml(o.title)}</p>
+                  <p class="text-[11px] text-resolve-muted truncate">${escapeHtml(o.neighborhood)} • ${o.relativeTime}</p>
+                </div>
+                ${renderStatusBadge(o.status, 'xs')}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function openQuickMenuDrawer() {
+      const user = getActiveUser();
+      openCitizenModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-resolve-border pb-3">
+            ${user ? `
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-resolve-primary text-resolve-mint font-display font-bold text-sm flex items-center justify-center">
+                  ${escapeHtml(user.initials)}
+                </div>
+                <div>
+                  <p class="font-display font-bold text-sm text-resolve-text">${escapeHtml(user.name)}</p>
+                  <p class="text-[11px] text-resolve-muted">${escapeHtml(user.neighborhood)}</p>
+                </div>
+              </div>
+            ` : `
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-resolve-bg text-resolve-primary font-display font-bold text-sm flex items-center justify-center border border-resolve-border">
+                  ?
+                </div>
+                <div>
+                  <p class="font-display font-bold text-sm text-resolve-text">Modo visitante</p>
+                  <p class="text-[11px] text-resolve-muted">Entre ou crie uma conta para participar</p>
+                </div>
+              </div>
+            `}
+            <button onclick="closeCitizenModal()" class="text-xs font-semibold text-resolve-muted hover:text-resolve-text p-1.5">Fechar</button>
+          </div>
+
+          ${!user ? `
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="closeCitizenModal(); openAuthScreen('login');"
+                class="py-2.5 px-3 rounded-xl bg-resolve-action text-white text-xs font-semibold">
+                Entrar
+              </button>
+              <button onclick="closeCitizenModal(); openAuthScreen('register');"
+                class="py-2.5 px-3 rounded-xl bg-resolve-bg text-resolve-primary border border-resolve-border text-xs font-semibold">
+                Criar conta
+              </button>
+            </div>
+          ` : `
+            <div class="space-y-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-resolve-muted block">Alternar cidadão (teste de validação independente)</span>
+              ${appState.users.map(u => `
+                <button onclick="appState.activeUserId='${u.id}'; appState.isAuthenticated=true; closeCitizenModal(); renderAll(); showToast('Perfil ativo: ${escapeHtml(u.name)}');"
+                  class="w-full flex items-center justify-between p-2.5 rounded-xl border text-left text-xs transition ${u.id === user.id ? 'bg-resolve-bg border-resolve-action font-semibold text-resolve-primary' : 'bg-white border-resolve-border text-resolve-text hover:bg-resolve-bg/50'}">
+                  <span>${escapeHtml(u.name)} (${escapeHtml(u.neighborhood)})</span>
+                  ${u.id === user.id ? '<span class="text-[10px] px-2 py-0.5 rounded bg-resolve-action text-white">Ativo</span>' : ''}
+                </button>
+              `).join('')}
+            </div>
+          `}
+
+          <div class="pt-2 border-t border-resolve-border space-y-2">
+            ${user ? `
+              <button onclick="closeCitizenModal(); logoutCitizen();"
+                class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-semibold transition">
+                Sair da conta (Testar Login / Cadastro)
+              </button>
+            ` : ''}
+            <button onclick="closeCitizenModal(); switchMode('admin');"
+              class="w-full py-2.5 px-4 rounded-xl bg-resolve-primary text-white text-xs font-semibold flex items-center justify-center gap-2">
+              <span>Abrir Painel Administrativo</span>
+            </button>
+            <button onclick="closeCitizenModal(); resetDemoData();"
+              class="w-full py-2.5 px-4 rounded-xl bg-resolve-bg text-resolve-text border border-resolve-border text-xs font-semibold">
+              Restaurar dados iniciais
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openAuthScreen(authMode = 'login', contextMessage = '') {
+      if (appState.mode !== 'citizen') {
+        switchMode('citizen');
+      }
+      appState.auth.mode = authMode;
+      appState.auth.registerStep = 1;
+      appState.auth.forgotSent = false;
+      appState.auth.contextMessage = contextMessage;
+      navigateCitizen('auth');
+    }
+
+    function requireAuth(redirectTarget, contextMessage) {
+      if (appState.isAuthenticated) return true;
+      appState.postAuthRedirect = redirectTarget;
+      openAuthScreen('login', contextMessage);
+      return false;
+    }
+
+    function logoutCitizen() {
+      appState.isAuthenticated = false;
+      appState.postAuthRedirect = null;
+      appState.auth.loginEmail = '';
+      appState.auth.loginPassword = '';
+      openAuthScreen('login', 'Você saiu da sua conta. Entre novamente ou crie um novo cadastro.');
+      showToast('Sessão encerrada.');
+    }
+
+    /* =========================================================================
+       5. NAVEGAÇÃO ENTRE MODOS (CIDADÃO <-> ADMIN) E TELAS
+       ========================================================================= */
+    function switchMode(mode) {
+      appState.mode = mode;
+      const citizenShell = document.getElementById('citizenShell');
+      const adminShell = document.getElementById('adminShell');
+      const btnCitizen = document.getElementById('btnModeCitizen');
+      const btnAdmin = document.getElementById('btnModeAdmin');
+
+      if (mode === 'citizen') {
+        citizenShell.classList.remove('hidden');
+        adminShell.classList.add('hidden');
+        btnCitizen.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-resolve-action text-white shadow-xs';
+        btnCitizen.setAttribute('aria-selected', 'true');
+        btnAdmin.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-white/80 hover:text-white';
+        btnAdmin.setAttribute('aria-selected', 'false');
+        renderCitizen();
+      } else {
+        citizenShell.classList.add('hidden');
+        adminShell.classList.remove('hidden');
+        btnAdmin.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-resolve-action text-white shadow-xs';
+        btnAdmin.setAttribute('aria-selected', 'true');
+        btnCitizen.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-white/80 hover:text-white';
+        btnCitizen.setAttribute('aria-selected', 'false');
+        renderAdmin();
+      }
+    }
+
+    function navigateCitizen(route, occurrenceId = null) {
+      appState.citizenRoute = route;
+      if (occurrenceId) {
+        appState.selectedOccurrenceId = occurrenceId;
+      }
+
+      const navTarget = route === 'auth' ? 'profile' : route;
+      document.querySelectorAll('.citizen-nav-btn').forEach(btn => {
+        const navName = btn.dataset.nav;
+        if (navName === 'create') return;
+
+        const isActive = navName === navTarget;
+        if (navName === 'home') {
+          /* Mantém o destaque central suave no botão Início */
+          btn.className = isActive
+            ? 'citizen-nav-btn flex flex-col items-center justify-center py-1.5 px-3.5 rounded-2xl bg-[#E6F2EC] border border-resolve-mint/70 text-resolve-primary font-semibold shadow-xs transition min-w-[66px]'
+            : 'citizen-nav-btn flex flex-col items-center justify-center py-1.5 px-3.5 rounded-2xl bg-[#F3F8F5] border border-resolve-border text-resolve-muted hover:text-resolve-primary transition min-w-[66px]';
+        } else {
+          btn.classList.toggle('text-resolve-primary', isActive);
+          btn.classList.toggle('font-semibold', isActive);
+          btn.classList.toggle('bg-resolve-bg', isActive);
+          btn.classList.toggle('text-resolve-muted', !isActive);
+        }
+      });
+
+      const content = document.getElementById('citizenContent');
+      if (content) content.scrollTop = 0;
+      renderCitizen();
+    }
+
+    function openOccurrenceDetail(id) {
+      navigateCitizen('detail', id);
+    }
+
+    function resetDemoData() {
+      appState.isAuthenticated = true;
+      appState.users = [...INITIAL_DEMO_USERS];
+      appState.activeUserId = 'usr-mariana';
+      appState.postAuthRedirect = null;
+      appState.occurrences = getInitialOccurrences();
+      appState.exploreSearch = '';
+      appState.exploreCategory = 'all';
+      appState.exploreStatus = 'all';
+      appState.adminSearch = '';
+      appState.adminCategory = 'all';
+      appState.adminStatus = 'all';
+      if (appState.citizenRoute === 'auth') {
+        appState.citizenRoute = 'home';
+      }
+      closeCitizenModal();
+      closeAdminModal();
+      renderAll();
+      showToast('Dados iniciais da demonstração restaurados.');
+    }
+
+    function renderAll() {
+      updateHeaderAndIndicators();
+      if (appState.mode === 'citizen') {
+        renderCitizen();
+      } else {
+        renderAdmin();
+      }
+    }
+
+    /* =========================================================================
+       6. RENDERIZAÇÃO DAS TELAS DO APP DO CIDADÃO
+       ========================================================================= */
+    function renderCitizen() {
+      updateHeaderAndIndicators();
+      const container = document.getElementById('citizenContent');
+      const bottomNav = document.getElementById('citizenBottomNav');
+      if (!container) return;
+
+      if (bottomNav) {
+        if (appState.citizenRoute === 'auth') {
+          bottomNav.classList.add('hidden');
+          container.classList.remove('pb-24');
+          container.classList.add('pb-6');
+        } else {
+          bottomNav.classList.remove('hidden');
+          container.classList.add('pb-24');
+          container.classList.remove('pb-6');
+        }
+      }
+
+      switch (appState.citizenRoute) {
+        case 'home':
+          container.innerHTML = renderCitizenHome();
+          break;
+        case 'explore':
+          container.innerHTML = renderCitizenExplore();
+          break;
+        case 'create':
+          container.innerHTML = renderCitizenWizard();
+          break;
+        case 'detail':
+          container.innerHTML = renderCitizenDetail();
+          break;
+        case 'my':
+          container.innerHTML = renderCitizenMy();
+          break;
+        case 'profile':
+          container.innerHTML = renderCitizenProfile();
+          break;
+        case 'auth':
+          container.innerHTML = renderCitizenAuth();
+          break;
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       6.A. TELA INICIAL DO CIDADÃO (LOGO MEU PREFEITO + HERO + LISTA PRÓXIMA)
+       ------------------------------------------------------------------------- */
+    function renderCitizenHome() {
+      const user = getActiveUser();
+      const pendingValidation = appState.occurrences.filter(o =>
+        o.status === 'Aguardando validação' &&
+        (!user || !o.solution?.validatedByUserIds?.includes(user.id))
+      );
+      const nearbyOccurrences = appState.occurrences.slice(0, 3);
+      const validatedTotal = appState.occurrences.filter(o => o.status === 'Validada').length;
+      const activeTotal = appState.occurrences.filter(o => o.status !== 'Validada').length;
+
+      return `
+        <div class="fade-in bg-white min-h-full">
+          <!-- Cabeçalho Verde Escuro (#123F3A) com Logo Meu Prefeito -->
+          <div class="bg-resolve-primary text-white px-4 pt-3.5 pb-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <svg class="w-9 h-9 shrink-0" viewBox="0 0 120 110" fill="none" aria-hidden="true">
+                <path d="M12 48C12 44.5 14 41.5 17 39.8L29 33C32.5 31 36.8 33.5 36.8 37.5V67C27 72 19 78.5 13.5 85.5C12.5 82.5 12 79 12 75V48Z" fill="#2A7B73"/>
+                <path d="M42 24C42 20.5 44 17.3 47 15.6L61 7.6C64.5 5.6 68.8 8.1 68.8 12.1V55.5C59 57.5 50 60.5 42 64.2V24Z" fill="#3B938A"/>
+                <path d="M74 33C74 29 78.3 26.5 81.8 28.5L96 36.6C99 38.3 101 41.4 101 44.9V54.5C92 53.5 83 53.5 74 54.5V33Z" fill="#79C9A5"/>
+                <path d="M17 89C32 67 64 57 104 61V69C68 66 42 76 34 102C26.5 101 20.5 96 17 89Z" fill="#2E9B73"/>
+                <path d="M40 102C47 81 71 73 104 75C102 91 88 102 71 102H40Z" fill="#79C9A5"/>
+              </svg>
+              <div class="leading-none">
+                <span class="font-display font-extrabold text-[17px] tracking-tight text-white block">Meu</span>
+                <span class="font-display font-extrabold text-[17px] tracking-tight text-resolve-mint block -mt-0.5">Prefeito</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <button onclick="openNotificationsDrawer()" aria-label="Notificações e validações pendentes"
+                class="relative p-2 rounded-xl text-white/90 hover:bg-white/10 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span id="citizenPendingDot" class="${pendingValidation.length === 0 ? 'hidden' : ''} absolute top-2 right-2 w-2 h-2 rounded-full bg-resolve-mint ring-2 ring-resolve-primary"></span>
+              </button>
+
+              <button onclick="openQuickMenuDrawer()" aria-label="Menu rápido e conta"
+                class="p-2 rounded-xl text-white/90 hover:bg-white/10 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <line x1="4" y1="6" x2="20" y2="6" stroke-linecap="round"/>
+                  <line x1="4" y1="12" x2="20" y2="12" stroke-linecap="round"/>
+                  <line x1="4" y1="18" x2="20" y2="18" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Banner: Fundo #123F3A + Onda superior recortada + Fotografia Urbana + Faixa Verde Claro em Código -->
+          <section class="relative bg-resolve-primary overflow-hidden">
+            <!-- Área Visual da Cidade com Degradê Claro à Esquerda para Legibilidade Garantida -->
+            <div class="relative min-h-[206px] bg-gradient-to-r from-[#E6F0EC] via-[#EEF5F2] to-[#CBE5D8]">
+              <!-- Fotografia Urbana com Árvores à Direita -->
+              <img src="${HERO_CITY_IMAGE}" alt="Vista urbana arborizada"
+                onerror="this.style.display='none'"
+                class="absolute inset-0 w-full h-full object-cover object-right"/>
+
+              <!-- Camada de Névoa Clara à Esquerda (Garante contraste do texto mesmo com foto ou fallback) -->
+              <div class="absolute inset-0"
+                style="background: linear-gradient(92deg, #E8F1EE 0%, #EEF5F2 46%, rgba(238,245,242,0.52) 68%, rgba(238,245,242,0.06) 100%);">
+              </div>
+
+              <!-- Onda Superior em #123F3A (Reproduz exatamente o recorte ondulado do topo) -->
+              <svg class="relative z-10 w-full h-6 block" viewBox="0 0 420 26" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,0 L420,0 L420,10 C320,2 235,4 155,16 C92,25 42,23 0,14 Z" fill="#123F3A"/>
+              </svg>
+
+              <!-- Texto Principal do Hero (100% Visível) -->
+              <div class="relative z-10 px-5 pt-2 pb-10 max-w-[76%]">
+                <h1 class="font-display font-extrabold text-[23px] leading-[1.18] tracking-tight text-resolve-primary">
+                  Sua cidade,<br/>mais bem cuidada.
+                </h1>
+                <p class="text-[13px] text-[#354C44] mt-2 leading-[1.42] font-normal">
+                  Registre, acompanhe e ajude a resolver os problemas urbanos.
+                </p>
+              </div>
+
+              <!-- Faixa Curva Verde Claro em Código + Transição para Superfície Branca -->
+              <svg class="relative z-10 w-full h-9 block -mt-3" viewBox="0 0 420 38" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,16 C125,30 275,26 420,4 L420,38 L0,38 Z" fill="#66C79F"/>
+                <path d="M0,26 C135,36 285,33 420,17 L420,38 L0,38 Z" fill="#FFFFFF"/>
+              </svg>
+            </div>
+          </section>
+
+          <!-- Conteúdo Principal da Home -->
+          <div class="px-4 pt-1 pb-5 space-y-4 bg-white">
+
+            <!-- Alerta de Validação Comunitária Pendente (Diferencial Central do Projeto) -->
+            ${pendingValidation.length > 0 ? `
+              <button onclick="openOccurrenceDetail('${pendingValidation[0].id}')"
+                class="w-full text-left p-3.5 rounded-2xl bg-[#EBF7F1] border border-resolve-mint flex items-center justify-between gap-3 hover:bg-[#E0F3E9] transition">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <span class="w-8 h-8 rounded-xl bg-resolve-action text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <div class="min-w-0">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-resolve-action block">Solução apresentada • Valide</span>
+                    <p class="text-xs font-semibold text-resolve-primary truncate mt-0.5">${escapeHtml(pendingValidation[0].title)}</p>
+                  </div>
+                </div>
+                <span class="text-xs font-bold text-resolve-action shrink-0">Verificar →</span>
+              </button>
+            ` : ''}
+
+            <!-- Seção: Ocorrências Próximas -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <svg class="w-5 h-5 text-resolve-action shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
+                  </svg>
+                  <h2 class="font-display font-bold text-[16px] text-resolve-text">Ocorrências próximas</h2>
+                </div>
+                <button onclick="navigateCitizen('explore')"
+                  class="text-xs font-semibold text-resolve-primary hover:text-resolve-action inline-flex items-center gap-1 transition">
+                  <span>Ver todas</span>
+                  <span>→</span>
+                </button>
+              </div>
+
+              <!-- Lista Compacta de Ocorrências Próximas -->
+              <div class="divide-y divide-resolve-border border-t border-b border-resolve-border">
+                ${nearbyOccurrences.map(occ => {
+                  const cat = getCategory(occ.categoryId);
+                  return `
+                    <article onclick="openOccurrenceDetail('${occ.id}')"
+                      class="py-3 flex items-center gap-3 cursor-pointer hover:bg-resolve-bg/40 transition rounded-lg px-1">
+                      <img src="${occ.photoBefore}" alt="${escapeHtml(occ.title)}"
+                        onerror="this.src='https://placehold.co/160x110/E4EDE7/123F3A?text=Foto'"
+                        class="w-20 h-14 rounded-xl object-cover shrink-0 border border-resolve-border bg-resolve-bg"/>
+
+                      <div class="flex-1 min-w-0">
+                        <h3 class="font-display font-bold text-[13.5px] text-resolve-text truncate">
+                          ${escapeHtml(occ.neighborhood)} • ${escapeHtml(cat.shortLabel)}
+                        </h3>
+                        <p class="text-[11.5px] text-resolve-muted truncate mt-0.5">${escapeHtml(occ.title)}</p>
+                        <div class="flex items-center gap-1 text-[11px] text-resolve-muted mt-1">
+                          <svg class="w-3 h-3 text-resolve-muted shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
+                          </svg>
+                          <span>${escapeHtml(occ.distanceLabel)} • ${escapeHtml(occ.relativeTime)}</span>
+                        </div>
+                      </div>
+
+                      <div class="shrink-0">
+                        ${renderStatusBadge(occ.status, 'xs')}
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Card de Chamada para Ação (+ Nova ocorrência) -->
+            <div class="rounded-2xl bg-[#DDF3E8] border border-resolve-mint/50 p-3.5 flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-resolve-primary text-white flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </div>
+
+              <div class="flex-1 min-w-0">
+                <h3 class="font-display font-bold text-[13.5px] text-resolve-primary leading-tight">Encontrou um problema?</h3>
+                <p class="text-[11.5px] text-[#354C44] leading-snug mt-0.5">Registre uma ocorrência e ajude sua comunidade.</p>
+              </div>
+
+              <button onclick="startNewReport()"
+                class="shrink-0 px-3.5 py-2.5 rounded-full bg-resolve-primary hover:bg-resolve-action text-white font-semibold text-xs shadow-xs transition whitespace-nowrap">
+                + Nova ocorrência
+              </button>
+            </div>
+
+            <!-- Indicadores Simples de Participação Comunitária -->
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <div class="p-2.5 rounded-xl bg-resolve-bg border border-resolve-border text-center">
+                <span class="font-display font-extrabold text-base text-resolve-primary block">${appState.occurrences.length}</span>
+                <span class="text-[11px] text-resolve-muted">Registradas</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-resolve-bg border border-resolve-border text-center">
+                <span class="font-display font-extrabold text-base text-resolve-action block">${activeTotal}</span>
+                <span class="text-[11px] text-resolve-muted">Acompanhadas</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-resolve-bg border border-resolve-border text-center">
+                <span class="font-display font-extrabold text-base text-emerald-700 block">${validatedTotal}</span>
+                <span class="text-[11px] text-resolve-muted">Validadas</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------------
+       6.B. EXPLORAR OCORRÊNCIAS (LISTAGEM PRIORITÁRIA + MAPA ALTERNATIVO)
+       ------------------------------------------------------------------------- */
+    function renderCitizenExplore() {
+      const filtered = appState.occurrences.filter(o => {
+        const matchesSearch = !appState.exploreSearch.trim() ||
+          o.title.toLowerCase().includes(appState.exploreSearch.toLowerCase()) ||
+          o.neighborhood.toLowerCase().includes(appState.exploreSearch.toLowerCase()) ||
+          o.address.toLowerCase().includes(appState.exploreSearch.toLowerCase());
+        const matchesCat = appState.exploreCategory === 'all' || o.categoryId === appState.exploreCategory;
+        const matchesStatus = appState.exploreStatus === 'all' || o.status === appState.exploreStatus;
+        return matchesSearch && matchesCat && matchesStatus;
+      });
+
+      const selectedPinOcc = filtered.find(o => o.id === appState.selectedMapOccurrenceId) || filtered[0];
+
+      return `
+        <div class="px-4 pt-4 space-y-3.5 fade-in">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="font-display font-bold text-lg text-resolve-text">Explorar ocorrências</h1>
+              <p class="text-xs text-resolve-muted">${filtered.length} registro(s) encontrado(s) na cidade</p>
+            </div>
+
+            <!-- Alternador Lista / Mapa -->
+            <div class="flex bg-white p-1 rounded-xl border border-resolve-border">
+              <button onclick="appState.exploreView='list'; renderCitizen();"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${appState.exploreView === 'list' ? 'bg-resolve-primary text-white' : 'text-resolve-muted hover:text-resolve-text'}">
+                Lista
+              </button>
+              <button onclick="appState.exploreView='map'; renderCitizen();"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${appState.exploreView === 'map' ? 'bg-resolve-primary text-white' : 'text-resolve-muted hover:text-resolve-text'}">
+                Mapa
+              </button>
+            </div>
+          </div>
+
+          <!-- Busca por título ou localização -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-resolve-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65" stroke-linecap="round"/>
+            </svg>
+            <input type="text" value="${escapeHtml(appState.exploreSearch)}"
+              oninput="appState.exploreSearch = this.value; renderCitizen();"
+              placeholder="Buscar por problema, rua ou bairro..."
+              class="w-full pl-10 pr-4 py-2.5 bg-white border border-resolve-border rounded-xl text-base sm:text-sm text-resolve-text focus:outline-none focus:border-resolve-action"/>
+          </div>
+
+          <!-- Filtros horizontais por Categoria e Situação -->
+          <div class="space-y-2">
+            <div class="flex gap-1.5 overflow-x-auto pb-1 custom-scroll">
+              <button onclick="appState.exploreCategory='all'; renderCitizen();"
+                class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition ${appState.exploreCategory === 'all' ? 'bg-resolve-primary text-white border-resolve-primary' : 'bg-white text-resolve-text border-resolve-border hover:bg-resolve-bg'}">
+                Todas categorias
+              </button>
+              ${CATEGORIES.map(c => `
+                <button onclick="appState.exploreCategory='${c.id}'; renderCitizen();"
+                  class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition ${appState.exploreCategory === c.id ? 'bg-resolve-primary text-white border-resolve-primary' : 'bg-white text-resolve-text border-resolve-border hover:bg-resolve-bg'}">
+                  ${c.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex gap-1.5 overflow-x-auto pb-1 custom-scroll">
+              ${['all', 'Recebida', 'Em análise', 'Em execução', 'Aguardando validação', 'Validada', 'Contestada'].map(st => `
+                <button onclick="appState.exploreStatus='${st}'; renderCitizen();"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition ${appState.exploreStatus === st ? 'bg-resolve-action text-white border-resolve-action' : 'bg-white text-resolve-muted border-resolve-border hover:text-resolve-text'}">
+                  ${st === 'all' ? 'Todas situações' : st}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-2xl p-6 border border-resolve-border text-center space-y-2">
+              <p class="font-display font-bold text-sm text-resolve-text">Nenhuma ocorrência encontrada</p>
+              <p class="text-xs text-resolve-muted">Tente ajustar os filtros ou registre este problema para a comunidade.</p>
+              <button onclick="appState.exploreSearch=''; appState.exploreCategory='all'; appState.exploreStatus='all'; renderCitizen();"
+                class="mt-2 px-4 py-2 rounded-xl bg-resolve-bg text-resolve-primary text-xs font-semibold">
+                Limpar filtros
+              </button>
+            </div>
+          ` : appState.exploreView === 'list' ? `
+            <!-- Visualização em Lista -->
+            <div class="space-y-3">
+              ${filtered.map(occ => renderOccurrenceCard(occ)).join('')}
+            </div>
+          ` : `
+            <!-- Visualização Complementar em Mapa -->
+            <div class="bg-white rounded-2xl border border-resolve-border overflow-hidden shadow-card">
+              <div class="relative h-72 urban-map-grid">
+                <!-- Vias simuladas no mapa -->
+                <div class="absolute inset-x-0 top-1/2 h-3 bg-white/80 border-y border-resolve-border"></div>
+                <div class="absolute inset-y-0 left-1/2 w-3 bg-white/80 border-x border-resolve-border"></div>
+                <span class="absolute top-2.5 left-3 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white/90 text-resolve-primary border border-resolve-border">
+                  Toque em um marcador para ver detalhes
+                </span>
+
+                ${filtered.map(occ => {
+                  const cfg = STATUS_CONFIG[occ.status] || STATUS_CONFIG['Recebida'];
+                  const isSelected = selectedPinOcc && selectedPinOcc.id === occ.id;
+                  return `
+                    <button onclick="appState.selectedMapOccurrenceId='${occ.id}'; renderCitizen();"
+                      style="left: ${occ.mapCoords?.x || 50}%; top: ${occ.mapCoords?.y || 50}%; background-color: ${cfg.pin};"
+                      aria-label="${escapeHtml(occ.title)}"
+                      class="absolute -translate-x-1/2 -translate-y-full px-2.5 py-1 rounded-full text-white text-[11px] font-bold shadow-md transition transform ${isSelected ? 'scale-115 ring-4 ring-white z-20' : 'hover:scale-105 z-10'}">
+                      • ${escapeHtml(occ.neighborhood)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${selectedPinOcc ? `
+                <div class="p-3.5 border-t border-resolve-border bg-white space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="text-[11px] font-semibold text-resolve-action">${escapeHtml(selectedPinOcc.neighborhood)}</span>
+                      <h3 class="font-display font-bold text-sm text-resolve-text">${escapeHtml(selectedPinOcc.title)}</h3>
+                    </div>
+                    ${renderStatusBadge(selectedPinOcc.status, 'xs')}
+                  </div>
+                  <button onclick="openOccurrenceDetail('${selectedPinOcc.id}')"
+                    class="w-full py-2.5 px-4 rounded-xl bg-resolve-action hover:bg-resolve-actionHover text-white text-xs font-semibold transition">
+                    Abrir detalhes e participar
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderOccurrenceCard(occ) {
+      const cat = getCategory(occ.categoryId);
+      const user = getActiveUser();
+      const userConfirmed = user ? occ.confirmedByUserIds.includes(user.id) : false;
+
+      return `
+        <article onclick="openOccurrenceDetail('${occ.id}')"
+          class="bg-white rounded-2xl border border-resolve-border shadow-card overflow-hidden cursor-pointer hover:border-resolve-mint transition">
+          <div class="flex gap-3 p-3">
+            <img src="${occ.photoBefore}" alt="${escapeHtml(occ.title)}"
+              onerror="this.src='https://placehold.co/180x140/E4EDE7/123F3A?text=Ocorr%C3%AAncia'"
+              class="w-24 h-24 rounded-xl object-cover shrink-0 bg-resolve-bg border border-resolve-border"/>
+
+            <div class="flex-1 min-w-0 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-1.5 mb-1">
+                  <span class="text-[11px] font-semibold text-resolve-action truncate">${escapeHtml(cat.label)}</span>
+                  ${renderStatusBadge(occ.status, 'xs')}
+                </div>
+                <h3 class="font-display font-bold text-sm text-resolve-text leading-snug line-clamp-2">${escapeHtml(occ.title)}</h3>
+              </div>
+
+              <div class="mt-2 pt-2 border-t border-resolve-border/60 flex items-center justify-between text-[11px] text-resolve-muted">
+                <span class="truncate">${escapeHtml(occ.neighborhood)} • ${escapeHtml(occ.relativeTime)}</span>
+                <span class="font-semibold ${userConfirmed ? 'text-resolve-action' : 'text-resolve-text'} shrink-0">
+                  ${occ.confirmationsCount} confirmações
+                </span>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    /* -------------------------------------------------------------------------
+       6.C. REGISTRAR OCORRÊNCIA (CÂMERA NA IMAGEM, MAPA INTERATIVO, BAIRRO TEXTO)
+       ------------------------------------------------------------------------- */
+    function startNewReport() {
+      if (!requireAuth({ route: 'create' }, 'Entre ou crie uma conta gratuita para registrar uma ocorrência urbana.')) {
+        return;
+      }
+      appState.wizard = {
+        step: 1,
+        photoDataUrl: '',
+        photoLabel: '',
+        title: '',
+        categoryId: 'vias',
+        description: '',
+        neighborhood: '',
+        address: '',
+        mapCoords: { x: 50, y: 48 },
+        gpsObtained: false,
+        ignoreDuplicateWarning: false
+      };
+      navigateCitizen('create');
+    }
+
+    function handleWizardFileUpload(input, sourceLabel) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        appState.wizard.photoDataUrl = e.target.result;
+        appState.wizard.photoLabel = `${sourceLabel}: ${file.name}`;
+        renderCitizen();
+        showToast('Fotografia anexada com sucesso.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function selectSampleWizardPhoto(url, label) {
+      appState.wizard.photoDataUrl = url;
+      appState.wizard.photoLabel = label;
+      renderCitizen();
+      showToast('Foto de exemplo selecionada.');
+    }
+
+    function simulateWizardGps() {
+      appState.wizard.gpsObtained = true;
+      appState.wizard.mapCoords = { x: 48, y: 44 };
+      if (!appState.wizard.neighborhood.trim()) {
+        appState.wizard.neighborhood = 'Centro';
+      }
+      if (!appState.wizard.address.trim()) {
+        appState.wizard.address = 'Próximo à Av. Brasil, 410';
+      }
+      renderCitizen();
+      showToast('Localização obtida via GPS. Você pode ajustar o pino no mapa.');
+    }
+
+    function handleWizardMapClick(event) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = Math.max(8, Math.min(92, Math.round(((event.clientX - rect.left) / rect.width) * 100)));
+      const y = Math.max(12, Math.min(88, Math.round(((event.clientY - rect.top) / rect.height) * 100)));
+      appState.wizard.mapCoords = { x, y };
+      appState.wizard.gpsObtained = true;
+      renderCitizen();
+    }
+
+    function findSimilarOccurrences() {
+      const w = appState.wizard;
+      const nb = w.neighborhood.trim().toLowerCase();
+      if (!nb && !w.categoryId) return [];
+      return appState.occurrences.filter(o =>
+        o.status !== 'Validada' &&
+        (
+          (nb && o.neighborhood.toLowerCase().includes(nb) && o.categoryId === w.categoryId) ||
+          (nb && o.neighborhood.toLowerCase() === nb)
+        )
+      ).slice(0, 2);
+    }
+
+    function renderCitizenWizard() {
+      const w = appState.wizard;
+      const similarList = w.step >= 2 && !w.ignoreDuplicateWarning ? findSimilarOccurrences() : [];
+
+      return `
+        <div class="px-4 pt-4 pb-6 space-y-4 fade-in">
+          <!-- Cabeçalho e Indicador de Etapas -->
+          <div class="flex items-center justify-between">
+            <button onclick="${w.step > 1 ? `appState.wizard.step = ${w.step - 1}; renderCitizen();` : `navigateCitizen('home');`}"
+              class="inline-flex items-center gap-1 text-xs font-semibold text-resolve-primary hover:text-resolve-action py-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>${w.step > 1 ? 'Etapa anterior' : 'Cancelar'}</span>
+            </button>
+            <span class="text-xs font-bold text-resolve-action">Etapa ${w.step} de 3</span>
+          </div>
+
+          <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-resolve-border">
+            <div class="h-full bg-resolve-action transition-all duration-300" style="width: ${(w.step / 3) * 100}%"></div>
+          </div>
+
+          <!-- ================================================================= -->
+          <!-- ETAPA 1: FOTOGRAFIA (CÂMERA DIRETA + DISPOSITIVO) E TÍTULO        -->
+          <!-- ================================================================= -->
+          ${w.step === 1 ? `
+            <div class="bg-white rounded-2xl p-4 border border-resolve-border shadow-card space-y-4">
+              <div>
+                <h1 class="font-display font-bold text-base text-resolve-text">1. Fotografia e identificação</h1>
+                <p class="text-xs text-resolve-muted mt-0.5">Uma foto ajuda a comunidade e os responsáveis a localizarem o problema.</p>
+              </div>
+
+              <!-- Inputs ocultos para Câmera e Galeria/Dispositivo -->
+              <input id="wizardCameraInput" type="file" accept="image/*" capture="environment" class="hidden"
+                onchange="handleWizardFileUpload(this, 'Câmera')"/>
+              <input id="wizardDeviceInput" type="file" accept="image/*" class="hidden"
+                onchange="handleWizardFileUpload(this, 'Dispositivo')"/>
+
+              <!-- Campo Clicável da Imagem com Ícone Centralizado para Abrir a Câmera -->
+              <div class="space-y-2">
+                <div onclick="document.getElementById('wizardCameraInput').click()" role="button" tabindex="0"
+                  aria-label="Toque para abrir a câmera e fotografar o problema"
+                  class="relative w-full h-48 rounded-2xl border-2 border-dashed border-resolve-mint bg-resolve-bg/70 hover:bg-resolve-bg overflow-hidden cursor-pointer flex flex-col items-center justify-center transition group">
+                  ${w.photoDataUrl ? `
+                    <img src="${w.photoDataUrl}" alt="Pré-visualização do problema" class="w-full h-full object-cover"/>
+                    <div class="absolute inset-0 bg-black/30 flex flex-col items-center justify-center text-white opacity-95 group-hover:bg-black/45 transition">
+                      <span class="w-12 h-12 rounded-full bg-resolve-primary/90 border border-resolve-mint flex items-center justify-center shadow-md">
+                        <svg class="w-6 h-6 text-resolve-mint" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/>
+                          <circle cx="12" cy="13" r="4"/>
+                        </svg>
+                      </span>
+                      <span class="text-xs font-semibold mt-2 px-3 py-1 rounded-full bg-black/60">Toque na imagem para abrir a câmera</span>
+                    </div>
+                  ` : `
+                    <span class="w-14 h-14 rounded-2xl bg-resolve-primary text-resolve-mint flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+                      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="13" r="4"/>
+                      </svg>
+                    </span>
+                    <span class="font-display font-bold text-sm text-resolve-primary mt-2.5">Toque aqui para abrir a câmera</span>
+                    <span class="text-[11px] text-resolve-muted mt-0.5">Fotografe o problema diretamente no local</span>
+                  `}
+                </div>
+
+                <!-- Botão Mantido: Enviar foto do dispositivo -->
+                <button type="button" onclick="document.getElementById('wizardDeviceInput').click()"
+                  class="w-full py-2.5 px-3.5 rounded-xl bg-white hover:bg-resolve-bg text-resolve-primary border border-resolve-border text-xs font-semibold flex items-center justify-center gap-2 transition">
+                  <svg class="w-4 h-4 text-resolve-action" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                  <span>Enviar foto do dispositivo</span>
+                </button>
+
+                <!-- Atalho de fotos exemplo para agilizar teste no desktop -->
+                <div class="pt-1">
+                  <span class="text-[11px] text-resolve-muted block mb-1.5">Ou use uma foto de demonstração rápida:</span>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="selectSampleWizardPhoto('${SAMPLE_PHOTOS.buracoAntes}', 'Foto demo: Buraco na via')"
+                      class="py-1.5 px-2 rounded-lg bg-resolve-bg hover:bg-resolve-mint/30 text-[11px] font-medium text-resolve-primary border border-resolve-border truncate">
+                      Buraco na via
+                    </button>
+                    <button type="button" onclick="selectSampleWizardPhoto('${SAMPLE_PHOTOS.lixoAntes}', 'Foto demo: Limpeza urbana')"
+                      class="py-1.5 px-2 rounded-lg bg-resolve-bg hover:bg-resolve-mint/30 text-[11px] font-medium text-resolve-primary border border-resolve-border truncate">
+                      Acúmulo de lixo
+                    </button>
+                    <button type="button" onclick="selectSampleWizardPhoto('${SAMPLE_PHOTOS.iluminacaoAntes}', 'Foto demo: Iluminação')"
+                      class="py-1.5 px-2 rounded-lg bg-resolve-bg hover:bg-resolve-mint/30 text-[11px] font-medium text-resolve-primary border border-resolve-border truncate">
+                      Poste apagado
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Título da ocorrência -->
+              <div>
+                <label for="wizardTitleInput" class="block text-xs font-semibold text-resolve-text mb-1">Título curto do problema *</label>
+                <input id="wizardTitleInput" type="text" value="${escapeHtml(w.title)}"
+                  oninput="appState.wizard.title = this.value"
+                  placeholder="Ex.: Buraco próximo ao cruzamento da escola"
+                  class="w-full px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-base sm:text-sm text-resolve-text focus:outline-none focus:border-resolve-action"/>
+              </div>
+
+              <!-- Categoria -->
+              <div>
+                <label class="block text-xs font-semibold text-resolve-text mb-1.5">Categoria *</label>
+                <div class="grid grid-cols-2 gap-2">
+                  ${CATEGORIES.map(c => `
+                    <button type="button" onclick="appState.wizard.categoryId='${c.id}'; renderCitizen();"
+                      class="p-2.5 rounded-xl border text-left text-xs font-semibold transition ${w.categoryId === c.id ? 'bg-resolve-primary text-white border-resolve-primary' : 'bg-white text-resolve-text border-resolve-border hover:bg-resolve-bg'}">
+                      ${c.label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <button type="button" onclick="wizardNextToStep2()"
+                class="w-full py-3 px-4 rounded-xl bg-resolve-action hover:bg-resolve-actionHover text-white font-semibold text-sm shadow-sm transition">
+                Continuar para localização
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- ================================================================= -->
+          <!-- ETAPA 2: DESCRIÇÃO, BAIRRO EM TEXTO E LOCALIZAÇÃO NO MAPA         -->
+          <!-- ================================================================= -->
+          ${w.step === 2 ? `
+            <div class="bg-white rounded-2xl p-4 border border-resolve-border shadow-card space-y-4">
+              <div>
+                <h1 class="font-display font-bold text-base text-resolve-text">2. Descrição e localização geográfica</h1>
+                <p class="text-xs text-resolve-muted mt-0.5">Informe os detalhes e confira o ponto exato no mapa.</p>
+              </div>
+
+              <!-- Descrição -->
+              <div>
+                <label for="wizardDescInput" class="block text-xs font-semibold text-resolve-text mb-1">O que está acontecendo? *</label>
+                <textarea id="wizardDescInput" rows="3"
+                  oninput="appState.wizard.description = this.value"
+                  placeholder="Descreva brevemente o problema e pontos de referência..."
+                  class="w-full px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-base sm:text-sm text-resolve-text focus:outline-none focus:border-resolve-action">${escapeHtml(w.description)}</textarea>
+              </div>
+
+              <!-- Bairro como Campo de Texto Livre (Sem Dropdown) -->
+              <div class="grid grid-cols-1 gap-3">
+                <div>
+                  <label for="wizardNeighborhoodInput" class="block text-xs font-semibold text-resolve-text mb-1">Bairro *</label>
+                  <input id="wizardNeighborhoodInput" type="text" value="${escapeHtml(w.neighborhood)}"
+                    oninput="appState.wizard.neighborhood = this.value; appState.wizard.ignoreDuplicateWarning = false;"
+                    onblur="renderCitizen()"
+                    placeholder="Digite o nome do bairro (ex.: Centro, São José)"
+                    class="w-full px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-base sm:text-sm text-resolve-text focus:outline-none focus:border-resolve-action"/>
+                </div>
+
+                <div>
+                  <label for="wizardAddressInput" class="block text-xs font-semibold text-resolve-text mb-1">Rua ou ponto de referência</label>
+                  <input id="wizardAddressInput" type="text" value="${escapeHtml(w.address)}"
+                    oninput="appState.wizard.address = this.value"
+                    placeholder="Ex.: Em frente ao nº 250 ou próximo à praça"
+                    class="w-full px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-base sm:text-sm text-resolve-text focus:outline-none focus:border-resolve-action"/>
+                </div>
+              </div>
+
+              <!-- Visualização Interativa da Localização no Mapa -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-resolve-text">Localização no mapa</span>
+                  <button type="button" onclick="simulateWizardGps()"
+                    class="text-xs font-semibold text-resolve-action hover:underline inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+                    </svg>
+                    <span>Usar GPS atual</span>
+                  </button>
+                </div>
+
+                <div onclick="handleWizardMapClick(event)" role="button" tabindex="0"
+                  aria-label="Mapa para ajustar a localização da ocorrência"
+                  class="relative w-full h-44 rounded-2xl urban-map-grid border border-resolve-border overflow-hidden cursor-crosshair">
+                  <!-- Ruas simuladas -->
+                  <div class="absolute inset-x-0 top-1/2 h-3 bg-white/85 border-y border-resolve-border"></div>
+                  <div class="absolute inset-y-0 left-1/3 w-2.5 bg-white/85 border-x border-resolve-border"></div>
+                  <div class="absolute inset-y-0 left-2/3 w-2.5 bg-white/85 border-x border-resolve-border"></div>
+
+                  <!-- Marcador da Ocorrência -->
+                  <div style="left: ${w.mapCoords.x}%; top: ${w.mapCoords.y}%;"
+                    class="absolute -translate-x-1/2 -translate-y-full flex flex-col items-center pointer-events-none transition-all duration-150">
+                    <span class="px-2 py-0.5 rounded-md bg-resolve-primary text-white text-[10px] font-bold shadow-sm whitespace-nowrap mb-0.5">
+                      ${escapeHtml(w.neighborhood || 'Ponto marcado')}
+                    </span>
+                    <svg class="w-7 h-7 text-resolve-action drop-shadow" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
+                    </svg>
+                  </div>
+
+                  <span class="absolute bottom-2 left-2.5 right-2.5 text-[11px] bg-white/90 text-resolve-text px-2.5 py-1 rounded-lg border border-resolve-border text-center">
+                    Toque em qualquer ponto do mapa para ajustar o marcador (${w.mapCoords.x}°, ${w.mapCoords.y}°)
+                  </span>
+                </div>
+              </div>
+
+              <!-- Prevenção de Duplicidade (Ocorrências Semelhantes Próximas) -->
+              ${similarList.length > 0 ? `
+                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 space-y-2.5">
+                  <div class="flex items-start gap-2">
+                    <svg class="w-4 h-4 text-amber-800 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <div>
+                      <p class="font-display font-bold text-xs text-amber-950">Já existe ocorrência parecida nessa região</p>
+                      <p class="text-[11px] text-amber-900 mt-0.5">Você pode confirmar o registro abaixo em vez de criar um duplicado:</p>
+                    </div>
+                  </div>
+
+                  ${similarList.map(sim => `
+                    <div class="p-2.5 rounded-xl bg-white border border-amber-200 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-resolve-text truncate">${escapeHtml(sim.title)}</p>
+                        <p class="text-[11px] text-resolve-muted">${escapeHtml(sim.neighborhood)} • ${sim.confirmationsCount} confirmações</p>
+                      </div>
+                      <button type="button" onclick="confirmOccurrenceExistence('${sim.id}'); openOccurrenceDetail('${sim.id}');"
+                        class="px-2.5 py-1.5 rounded-lg bg-resolve-action text-white text-[11px] font-semibold shrink-0">
+                        Confirmar este
+                      </button>
+                    </div>
+                  `).join('')}
+
+                  <button type="button" onclick="appState.wizard.ignoreDuplicateWarning = true; renderCitizen();"
+                    class="text-[11px] font-semibold text-amber-900 underline">
+                    Não é o mesmo problema, continuar meu registro
+                  </button>
+                </div>
+              ` : ''}
+
+              <button type="button" onclick="wizardNextToStep3()"
+                class="w-full py-3 px-4 rounded-xl bg-resolve-action hover:bg-resolve-actionHover text-white font-semibold text-sm shadow-sm transition">
+                Revisar ocorrência
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- ================================================================= -->
+          <!-- ETAPA 3: REVISÃO E ENVIO                                          -->
+          <!-- ================================================================= -->
+          ${w.step === 3 ? `
+            <div class="bg-white rounded-2xl p-4 border border-resolve-border shadow-card space-y-4">
+              <div>
+                <h1 class="font-display font-bold text-base text-resolve-text">3. Revise antes de enviar</h1>
+                <p class="text-xs text-resolve-muted mt-0.5">Confira se a foto, o bairro e a descrição estão claros.</p>
+              </div>
+
+              <div class="rounded-2xl border border-resolve-border overflow-hidden bg-resolve-bg/40">
+                <img src="${w.photoDataUrl}" alt="Foto da ocorrência" class="w-full h-44 object-cover"/>
+                <div class="p-3.5 space-y-2">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-resolve-bg text-resolve-action text-[11px] font-semibold border border-resolve-border">
+                    ${escapeHtml(getCategory(w.categoryId).label)}
+                  </span>
+                  <h2 class="font-display font-bold text-base text-resolve-text">${escapeHtml(w.title)}</h2>
+                  <p class="text-xs text-resolve-text/90 leading-relaxed">${escapeHtml(w.description)}</p>
+                  <div class="pt-2 border-t border-resolve-border text-xs text-resolve-muted space-y-1">
+                    <p><strong class="text-resolve-text">Bairro:</strong> ${escapeHtml(w.neighborhood)}</p>
+                    ${w.address ? `<p><strong class="text-resolve-text">Referência:</strong> ${escapeHtml(w.address)}</p>` : ''}
+                    <p><strong class="text-resolve-text">Coordenadas marcadas:</strong> ${w.mapCoords.x}°, ${w.mapCoords.y}°</p>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" onclick="submitNewOccurrence()"
+                class="w-full py-3.5 px-4 rounded-xl bg-resolve-action hover:bg-resolve-actionHover text-white font-semibold text-sm shadow-sm transition">
+                Enviar ocorrência agora
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function wizardNextToStep2() {
+      const w = appState.wizard;
+      if (!w.photoDataUrl) {
+        w.photoDataUrl = SAMPLE_PHOTOS.buracoAntes;
+        w.photoLabel = 'Fotografia padrão anexada';
+      }
+      if (!w.title.trim()) {
+        showToast('Informe um título curto para identificar o problema.', 'warning');
+        return;
+      }
+      w.step = 2;
+      renderCitizen();
+    }
+
+    function wizardNextToStep3() {
+      const w = appState.wizard;
+      if (!w.description.trim()) {
+        showToast('Descreva brevemente o problema encontrado.', 'warning');
+        return;
+      }
+      if (!w.neighborhood.trim()) {
+        showToast('Digite o nome do bairro onde o problema está.', 'warning');
+        return;
+      }
+      w.step = 3;
+      renderCitizen();
+    }
+
+    function submitNewOccurrence() {
+      const user = getActiveUser();
+      if (!user) {
+        requireAuth({ route: 'create' }, 'Entre na sua conta para concluir o envio.');
+        return;
+      }
+      const w = appState.wizard;
+      const newId = 'OCC-' + (100 + appState.occurrences.length + 1);
+      const nb = w.neighborhood.trim();
+
+      const created = {
+        id: newId,
+        title: w.title.trim(),
+        categoryId: w.categoryId,
+        description: w.description.trim(),
+        neighborhood: nb,
+        address: w.address.trim() ? `${w.address.trim()} — ${nb}` : nb,
+        distanceLabel: 'A 120 m',
+        relativeTime: 'agora',
+        createdAt: 'Agora mesmo',
+        status: 'Recebida',
+        photoBefore: w.photoDataUrl || SAMPLE_PHOTOS.buracoAntes,
+        createdById: user.id,
+        createdByName: user.name,
+        confirmationsCount: 1,
+        confirmedByUserIds: [user.id],
+        mapCoords: { ...w.mapCoords },
+        solution: null,
+        contestation: null,
+        timeline: [
+          {
+            status: 'Recebida',
+            date: 'Agora mesmo',
+            actor: `${user.name} (Cidadão)`,
+            note: 'Registro enviado com fotografia e localização geográfica.'
+          }
+        ]
+      };
+
+      appState.occurrences.unshift(created);
+      showToast('Ocorrência registrada com sucesso!');
+      openOccurrenceDetail(newId);
+    }
+
+    /* -------------------------------------------------------------------------
+       6.D. DETALHES DA OCORRÊNCIA E VALIDAÇÃO COMUNITÁRIA (DIFERENCIAL CENTRAL)
+       ------------------------------------------------------------------------- */
+    function renderCitizenDetail() {
+      const occ = appState.occurrences.find(o => o.id === appState.selectedOccurrenceId) || appState.occurrences[0];
+      if (!occ) return '';
+
+      const user = getActiveUser();
+      const cat = getCategory(occ.categoryId);
+      const userConfirmed = user ? occ.confirmedByUserIds.includes(user.id) : false;
+      const isAwaitingValidation = occ.status === 'Aguardando validação';
+      const userAlreadyValidated = user ? occ.solution?.validatedByUserIds?.includes(user.id) : false;
+      const currentValidations = occ.solution?.validatedByUserIds?.length || 0;
+      const isSolutionAuthor = user && occ.solution?.submittedBy && occ.solution.submittedBy.includes(user.name);
+
+      return `
+        <div class="px-4 pt-4 pb-6 space-y-4 fade-in">
+          <!-- Voltar -->
+          <div class="flex items-center justify-between">
+            <button onclick="navigateCitizen('home')"
+              class="inline-flex items-center gap-1 text-xs font-semibold text-resolve-primary hover:text-resolve-action py-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Voltar</span>
+            </button>
+            <span class="text-xs font-semibold text-resolve-muted">${occ.id}</span>
+          </div>
+
+          <!-- Cartão Principal da Ocorrência -->
+          <div class="bg-white rounded-2xl border border-resolve-border shadow-card overflow-hidden">
+            <img src="${occ.photoBefore}" alt="${escapeHtml(occ.title)}"
+              onerror="this.src='https://placehold.co/600x360/E4EDE7/123F3A?text=Fotografia+da+Ocorr%C3%AAncia'"
+              class="w-full h-52 object-cover bg-resolve-bg"/>
+
+            <div class="p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-resolve-action">${escapeHtml(cat.label)}</span>
+                ${renderStatusBadge(occ.status)}
+              </div>
+
+              <h1 class="font-display font-bold text-lg text-resolve-text leading-snug">${escapeHtml(occ.title)}</h1>
+              <p class="text-xs sm:text-sm text-resolve-text/90 leading-relaxed">${escapeHtml(occ.description)}</p>
+
+              <div class="pt-2 border-t border-resolve-border text-xs text-resolve-muted space-y-1">
+                <p><strong class="text-resolve-text">Localização:</strong> ${escapeHtml(occ.address)}</p>
+                <p><strong class="text-resolve-text">Registrado por:</strong> ${escapeHtml(occ.createdByName)} • ${escapeHtml(occ.createdAt)}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prova Social e Botão "Também encontrei esse problema" -->
+          <div class="bg-white rounded-2xl p-4 border border-resolve-border shadow-card space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-display font-bold text-sm text-resolve-text">
+                  ${occ.confirmationsCount} ${occ.confirmationsCount === 1 ? 'pessoa identificou' : 'pessoas também identificaram'} esse problema
+                </p>
+                <p class="text-xs text-resolve-muted">Confirme se você também presenciou essa situação no local.</p>
+              </div>
+            </div>
+
+            ${occ.status !== 'Validada' ? `
+              <button onclick="confirmOccurrenceExistence('${occ.id}')"
+                ${userConfirmed ? 'disabled' : ''}
+                class="w-full py-3 px-4 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition ${userConfirmed
+                  ? 'bg-resolve-bg text-resolve-primary border border-resolve-mint cursor-default'
+                  : 'bg-resolve-action hover:bg-resolve-actionHover text-white shadow-sm'}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>${userConfirmed ? 'Você já confirmou esse problema' : 'Também encontrei esse problema'}</span>
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- ================================================================= -->
+          <!-- BLOCO DE VALIDAÇÃO COMUNITÁRIA DA SOLUÇÃO (ANTES VS. DEPOIS)      -->
+          <!-- ================================================================= -->
+          ${occ.solution ? `
+            <div class="bg-white rounded-2xl p-4 border-2 ${isAwaitingValidation ? 'border-resolve-action' : 'border-resolve-border'} shadow-card space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-resolve-action block">Evidência de resolução</span>
+                  <h2 class="font-display font-bold text-base text-resolve-text">Compare antes e depois</h2>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-resolve-bg text-resolve-primary">
+                  ${currentValidations}/${REQUIRED_VALIDATIONS_QUORUM} confirmações
+                </span>
+              </div>
+
+              <!-- Comparação Fotográfica Antes vs. Depois -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="rounded-xl overflow-hidden border border-resolve-border relative">
+                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-bold">Antes</span>
+                  <img src="${occ.photoBefore}" alt="Foto antes da solução" class="w-full h-32 object-cover"/>
+                </div>
+                <div class="rounded-xl overflow-hidden border border-resolve-mint relative">
+                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-resolve-primary text-white text-[10px] font-bold">Depois</span>
+                  <img src="${occ.solution.photoAfter}" alt="Foto depois da solução" class="w-full h-32 object-cover"/>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-resolve-bg/70 text-xs space-y-1">
+                <p class="font-semibold text-resolve-primary">${escapeHtml(occ.solution.submittedBy)} • ${escapeHtml(occ.solution.submittedAt)}</p>
+                <p class="text-resolve-text/90 leading-relaxed">${escapeHtml(occ.solution.description)}</p>
+              </div>
+
+              ${occ.contestation ? `
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs space-y-1">
+                  <p class="font-bold text-rose-900">Contestação registrada por ${escapeHtml(occ.contestation.contestedBy)}</p>
+                  <p class="text-rose-800">${escapeHtml(occ.contestation.reason)}</p>
+                </div>
+              ` : ''}
+
+              ${isAwaitingValidation ? `
+                ${isSolutionAuthor ? `
+                  <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 p-3 rounded-xl">
+                    Quem registrou a solução não pode validá-la. Aguardando verificação independente de moradores.
+                  </p>
+                ` : userAlreadyValidated ? `
+                  <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-medium">
+                    Sua confirmação foi registrada (${currentValidations}/${REQUIRED_VALIDATIONS_QUORUM}). Aguardando mais 1 participante independente para encerrar.
+                  </div>
+                ` : `
+                  <div class="space-y-2 pt-1">
+                    <p class="text-xs font-semibold text-resolve-text">Você esteve no local recentemente? Ajude a verificar:</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <button onclick="validateOccurrenceSolution('${occ.id}')"
+                        class="py-3 px-3 rounded-xl bg-resolve-action hover:bg-resolve-actionHover text-white font-semibold text-xs text-center shadow-xs transition">
+                        Problema resolvido
+                      </button>
+                      <button onclick="openContestationModal('${occ.id}')"
+                        class="py-3 px-3 rounded-xl bg-white hover:bg-rose-50 text-rose-800 border border-rose-300 font-semibold text-xs text-center transition">
+                        Problema ainda existe
+                      </button>
+                    </div>
+                  </div>
+                `}
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <!-- Linha do Tempo de Transparência -->
+          <div class="bg-white rounded-2xl p-4 border border-resolve-border shadow-card space-y-3">
+            <h2 class="font-display font-bold text-sm text-resolve-text">Histórico e linha do tempo</h2>
+            <ol class="relative border-l-2 border-resolve-mint ml-2 space-y-3.5">
+              ${occ.timeline.map(item => `
+                <li class="pl-4 relative">
+                  <span class="w-2.5 h-2.5 rounded-full bg-resolve-action absolute -left-[6px] top-1.5 ring-4 ring-white"></span>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-resolve-primary">${escapeHtml(item.status)}</span>
+                    <span class="text-[11px] text-resolve-muted">${escapeHtml(item.date)}</span>
+                  </div>
+                  <p class="text-[11px] font-medium text-resolve-muted">${escapeHtml(item.actor)}</p>
+                  <p class="text-xs text-resolve-text/90 mt-0.5">${escapeHtml(item.note)}</p>
+                </li>
+              `).join('')}
+            </ol>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmOccurrenceExistence(occId, silent = false) {
+      if (!requireAuth({ route: 'detail', occurrenceId: occId }, 'Identifique-se para confirmar que também encontrou este problema.')) {
+        return;
+      }
+      const occ = appState.occurrences.find(o => o.id === occId);
+      const user = getActiveUser();
+      if (!occ || !user) return;
+
+      if (occ.confirmedByUserIds.includes(user.id)) {
+        if (!silent) showToast('Sua confirmação já está registrada nesta ocorrência.', 'warning');
+        return;
+      }
+
+      occ.confirmedByUserIds.push(user.id);
+      occ.confirmationsCount += 1;
+      if (!silent) {
+        showToast('Sua confirmação foi adicionada. Obrigado por participar!');
+        renderCitizen();
+      }
+    }
+
+    function validateOccurrenceSolution(occId) {
+      if (!requireAuth({ route: 'detail', occurrenceId: occId }, 'Entre na sua conta para confirmar se o problema foi resolvido.')) {
+        return;
+      }
+      const occ = appState.occurrences.find(o => o.id === occId);
+      const user = getActiveUser();
+      if (!occ || !occ.solution || !user) return;
+
+      if (occ.solution.validatedByUserIds.includes(user.id)) {
+        showToast('Você já validou esta solução.', 'warning');
+        return;
+      }
+
+      occ.solution.validatedByUserIds.push(user.id);
+
+      if (occ.solution.validatedByUserIds.length >= REQUIRED_VALIDATIONS_QUORUM) {
+        occ.status = 'Validada';
+        occ.timeline.push({
+          status: 'Validada',
+          date: 'Agora mesmo',
+          actor: `Comunidade (${occ.solution.validatedByUserIds.length} confirmações independentes)`,
+          note: `Solução verificada e confirmada por ${user.name} e outros moradores.`
+        });
+        showToast('Obrigado! A ocorrência atingiu o quórum e foi marcada como Validada.');
+      } else {
+        occ.timeline.push({
+          status: 'Aguardando validação',
+          date: 'Agora mesmo',
+          actor: `${user.name} (Cidadão)`,
+          note: `Confirmação comunitária registrada (${occ.solution.validatedByUserIds.length}/${REQUIRED_VALIDATIONS_QUORUM}).`
+        });
+        showToast('Obrigado por ajudar a verificar essa solução!');
+      }
+
+      renderAll();
+    }
+
+    function openContestationModal(occId) {
+      if (!requireAuth({ route: 'detail', occurrenceId: occId }, 'Identifique-se para contestar uma solução apresentada.')) {
+        return;
+      }
+      openCitizenModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-resolve-border pb-3">
+            <h2 class="font-display font-bold text-base text-resolve-text">Informar que o problema ainda existe</h2>
+            <button onclick="closeCitizenModal()" class="text-xs font-semibold text-resolve-muted">Fechar</button>
+          </div>
+          <p class="text-xs text-resolve-muted leading-relaxed">
+            Explique por que a solução apresentada não resolveu o problema. A ocorrência retornará imediatamente para análise dos responsáveis.
+          </p>
+          <div>
+            <label for="contestationReasonInput" class="block text-xs font-semibold text-resolve-text mb-1">Justificativa *</label>
+            <textarea id="contestationReasonInput" rows="3"
+              placeholder="Ex.: O buraco foi coberto apenas parcialmente e já afundou novamente..."
+              class="w-full px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-base sm:text-sm text-resolve-text focus:outline-none focus:border-resolve-action"></textarea>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="closeCitizenModal()"
+              class="flex-1 py-2.5 px-3 rounded-xl bg-white border border-resolve-border text-xs font-semibold text-resolve-text">
+              Cancelar
+            </button>
+            <button onclick="submitContestation('${occId}')"
+              class="flex-[2] py-2.5 px-4 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">
+              Enviar contestação
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function submitContestation(occId) {
+      const user = getActiveUser();
+      const occ = appState.occurrences.find(o => o.id === occId);
+      const reasonInput = document.getElementById('contestationReasonInput');
+      const reason = reasonInput ? reasonInput.value.trim() : '';
+
+      if (!reason) {
+        showToast('Escreva uma breve justificativa antes de enviar.', 'warning');
+        return;
+      }
+      if (!occ || !user) return;
+
+      occ.status = 'Contestada';
+      occ.contestation = {
+        reason,
+        contestedBy: user.name,
+        contestedAt: 'Agora mesmo',
+        photoContestation: occ.photoBefore
+      };
+      occ.timeline.push({
+        status: 'Contestada',
+        date: 'Agora mesmo',
+        actor: `${user.name} (Cidadão)`,
+        note: `Solução contestada: ${reason}`
+      });
+
+      closeCitizenModal();
+      showToast('Contestação registrada. A ocorrência retornou para análise.', 'danger');
+      renderAll();
+    }
+
+    /* -------------------------------------------------------------------------
+       6.E. MINHAS OCORRÊNCIAS (ACOMPANHAMENTO E PENDÊNCIAS DE VALIDAÇÃO)
+       ------------------------------------------------------------------------- */
+    function renderCitizenMy() {
+      const user = getActiveUser();
+      if (!user) {
+        return `
+          <div class="px-4 pt-6 space-y-4 fade-in">
+            <div class="bg-white rounded-2xl p-6 border border-resolve-border shadow-card text-center space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-resolve-bg text-resolve-primary flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h1 class="font-display font-bold text-lg text-resolve-text">Acompanhe suas participações</h1>
+              <p class="text-xs text-resolve-muted leading-relaxed">
+                Entre na sua conta ou crie um cadastro gratuito para visualizar as ocorrências que você registrou, confirmou ou precisa validar.
+              </p>
+              <div class="pt-2 space-y-2">
+                <button onclick="openAuthScreen('login')"
+                  class="w-full py-3 px-4 rounded-xl bg-resolve-action hover:bg-resolve-actionHover text-white font-semibold text-sm transition">
+                  Entrar na minha conta
+                </button>
+                <button onclick="openAuthScreen('register')"
+                  class="w-full py-2.5 px-4 rounded-xl bg-resolve-bg hover:bg-resolve-mint/25 text-resolve-primary border border-resolve-border font-semibold text-xs transition">
+                  Criar conta gratuita
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const myOccurrences = appState.occurrences.filter(o =>
+        o.createdById === user.id || o.confirmedByUserIds.includes(user.id)
+      );
+
+      const list = myOccurrences.filter(o => {
+        if (appState.myTab === 'created') return o.createdById === user.id;
+        if (appState.myTab === 'confirmed') return o.confirmedByUserIds.includes(user.id);
+        return true;
+      });
+
+      const needsAction = myOccurrences.filter(o =>
+        o.status === 'Aguardando validação' && !o.solution?.validatedByUserIds?.includes(user.id)
+      );
+
+      return `
+        <div class="px-4 pt-4 space-y-4 fade-in">
+          <div>
+            <h1 class="font-display font-bold text-lg text-resolve-text">Minhas ocorrências</h1>
+            <p class="text-xs text-resolve-muted">Registros criados ou confirmados por ${escapeHtml(user.name)}</p>
+          </div>
+
+          ${needsAction.length > 0 ? `
+            <div class="p-3.5 rounded-2xl bg-[#E6F4EC] border border-resolve-mint space-y-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-resolve-action block">Precisa da sua validação</span>
+              ${needsAction.map(o => `
+                <button onclick="openOccurrenceDetail('${o.id}')"
+                  class="w-full text-left p-2.5 rounded-xl bg-white border border-resolve-mint/60 flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-resolve-primary truncate">${escapeHtml(o.title)}</span>
+                  <span class="text-xs font-bold text-resolve-action shrink-0">Validar →</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-3 gap-1.5 bg-white p-1 rounded-xl border border-resolve-border">
+            <button onclick="appState.myTab='all'; renderCitizen();"
+              class="py-2 rounded-lg text-xs font-semibold transition ${appState.myTab === 'all' ? 'bg-resolve-primary text-white' : 'text-resolve-muted'}">
+              Todas (${myOccurrences.length})
+            </button>
+            <button onclick="appState.myTab='created'; renderCitizen();"
+              class="py-2 rounded-lg text-xs font-semibold transition ${appState.myTab === 'created' ? 'bg-resolve-primary text-white' : 'text-resolve-muted'}">
+              Criadas
+            </button>
+            <button onclick="appState.myTab='confirmed'; renderCitizen();"
+              class="py-2 rounded-lg text-xs font-semibold transition ${appState.myTab === 'confirmed' ? 'bg-resolve-primary text-white' : 'text-resolve-muted'}">
+              Confirmadas
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${list.length === 0 ? `
+              <div class="bg-white rounded-2xl p-6 border border-resolve-border text-center space-y-2">
+                <p class="font-display font-bold text-sm text-resolve-text">Nenhuma ocorrência nesta aba</p>
+                <p class="text-xs text-resolve-muted">Explore problemas próximos ou registre uma nova ocorrência.</p>
+              </div>
+            ` : list.map(occ => renderOccurrenceCard(occ)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------------
+       6.F. PERFIL DO CIDADÃO
+       ------------------------------------------------------------------------- */
+    function renderCitizenProfile() {
+      const user = getActiveUser();
+
+      if (!user) {
+        return `
+          <div class="px-4 pt-5 space-y-4 fade-in">
+            <div class="bg-white rounded-2xl p-6 border border-resolve-border shadow-card text-center space-y-3">
+              <div class="w-16 h-16 rounded-2xl bg-resolve-bg text-resolve-primary border border-resolve-border flex items-center justify-center mx-auto">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </div>
+              <div>
+                <h1 class="font-display font-bold text-lg text-resolve-text">Você está navegando como visitante</h1>
+                <p class="text-xs text-resolve-muted mt-1 leading-relaxed">
+                  Crie sua conta ou entre para registrar ocorrências, confirmar problemas próximos e validar soluções da comunidade.
+                </p>
+              </div>
+              <div class="pt-2 space-y-2.5">
+                <button onclick="openAuthScreen('login')"
+                  class="w-full py-3 px-4 rounded-xl bg-resolve-action hover:bg-resolve-actionHover text-white font-semibold text-sm shadow-sm transition">
+                  Entrar na conta
+                </button>
+                <button onclick="openAuthScreen('register')"
+                  class="w-full py-3 px-4 rounded-xl bg-white hover:bg-resolve-bg text-resolve-primary border border-resolve-border font-semibold text-sm transition">
+                  Criar nova conta
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-resolve-border shadow-card space-y-2.5">
+              <h2 class="font-display font-bold text-sm text-resolve-text">Acesso rápido de demonstração</h2>
+              <p class="text-xs text-resolve-muted">Entre com 1 toque usando um perfil pronto do MVP:</p>
+              ${appState.users.map(u => `
+                <button onclick="loginWithDemoUser('${u.id}')"
+                  class="w-full flex items-center justify-between p-2.5 rounded-xl border border-resolve-border bg-resolve-bg/40 hover:bg-resolve-bg text-left text-xs transition">
+                  <span class="font-medium text-resolve-text">${escapeHtml(u.name)} • <span class="text-resolve-muted">${escapeHtml(u.neighborhood)}</span></span>
+                  <span class="text-[11px] font-semibold text-resolve-action">Entrar →</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const createdCount = appState.occurrences.filter(o => o.createdById === user.id).length;
+      const confirmedCount = appState.occurrences.filter(o => o.confirmedByUserIds.includes(user.id)).length;
+      const validatedCount = appState.occurrences.filter(o => o.solution?.validatedByUserIds?.includes(user.id)).length;
+
+      return `
+        <div class="px-4 pt-4 space-y-4 fade-in">
+          <div class="bg-white rounded-2xl p-5 border border-resolve-border shadow-card text-center">
+            <div class="w-16 h-16 rounded-2xl bg-resolve-primary text-resolve-mint font-display font-extrabold text-xl flex items-center justify-center mx-auto">
+              ${escapeHtml(user.initials)}
+            </div>
+            <h1 class="font-display font-bold text-lg text-resolve-text mt-3">${escapeHtml(user.name)}</h1>
+            <p class="text-xs text-resolve-muted">${escapeHtml(user.neighborhood)}</p>
+            ${user.email ? `<p class="text-[11px] text-resolve-muted mt-0.5">${escapeHtml(user.email)}</p>` : ''}
+            <span class="inline-block mt-2 px-3 py-1 rounded-full bg-resolve-bg text-resolve-primary text-[11px] font-semibold">
+              Cidadão verificado • MVP
+            </span>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-resolve-border shadow-card space-y-3">
+            <h2 class="font-display font-bold text-sm text-resolve-text">Sua participação cívica</h2>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-3 rounded-xl bg-resolve-bg">
+                <span class="font-display font-extrabold text-lg text-resolve-primary block">${createdCount}</span>
+                <span class="text-[11px] text-resolve-muted">Registros</span>
+              </div>
+              <div class="p-3 rounded-xl bg-resolve-bg">
+                <span class="font-display font-extrabold text-lg text-resolve-action block">${confirmedCount}</span>
+                <span class="text-[11px] text-resolve-muted">Confirmações</span>
+              </div>
+              <div class="p-3 rounded-xl bg-resolve-bg">
+                <span class="font-display font-extrabold text-lg text-resolve-primary block">${validatedCount}</span>
+                <span class="text-[11px] text-resolve-muted">Validações</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-resolve-border shadow-card space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-sm text-resolve-text">Alternar perfil de cidadão</h2>
+              <button onclick="openAuthScreen('register')" class="text-xs font-semibold text-resolve-action hover:underline">
+                + Nova conta
+              </button>
+            </div>
+            <p class="text-xs text-resolve-muted">Teste confirmações independentes com diferentes moradores:</p>
+            ${appState.users.map(u => `
+              <button onclick="appState.activeUserId='${u.id}'; appState.isAuthenticated=true; renderAll(); showToast('Perfil ativo: ${escapeHtml(u.name)}');"
+                class="w-full flex items-center justify-between p-2.5 rounded-xl border text-left text-xs transition ${u.id === user.id ? 'bg-resolve-bg border-resolve-action font-semibold text-resolve-primary' : 'bg-white border-resolve-border text-resolve-text hover:bg-resolve-bg/50'}">
+                <span>${escapeHtml(u.name)} • ${escapeHtml(u.neighborhood)}</span>
+                ${u.id === user.id ? '<span class="text-[10px] px-2 py-0.5 rounded bg-resolve-action text-white">Ativo</span>' : ''}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-resolve-border shadow-card space-y-3">
+            <h2 class="font-display font-bold text-sm text-resolve-text">Conta e controles de simulação</h2>
+            <div class="flex flex-col gap-2">
+              <button onclick="logoutCitizen()"
+                class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold border border-rose-200 transition">
+                Sair da conta (Abrir Login / Criar conta)
+              </button>
+              <button onclick="switchMode('admin')"
+                class="w-full py-2.5 px-4 rounded-xl bg-resolve-primary text-white text-xs font-semibold">
+                Abrir Painel Administrativo
+              </button>
+              <button onclick="resetDemoData()"
+                class="w-full py-2.5 px-4 rounded-xl bg-resolve-bg text-resolve-text text-xs font-semibold border border-resolve-border">
+                Restaurar dados iniciais
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------------
+       6.G. TELA DE LOGIN, CRIAÇÃO DE CONTA E RECUPERAÇÃO DE SENHA
+       ------------------------------------------------------------------------- */
+    function renderCitizenAuth() {
+      const a = appState.auth;
+
+      return `
+        <div class="min-h-full flex flex-col justify-between px-4 pt-4 pb-6 space-y-4 fade-in">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <button onclick="navigateCitizen('home')"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold text-resolve-primary hover:text-resolve-action py-1 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Voltar ao início</span>
+              </button>
+              <span class="text-[11px] font-medium text-resolve-muted">Identificação cidadã</span>
+            </div>
+
+            <!-- Cartão de Boas-Vindas -->
+            <div class="bg-resolve-primary text-white rounded-2xl p-4 shadow-card">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-white/10 border border-resolve-mint/30 flex items-center justify-center shrink-0">
+                  <svg class="w-7 h-7" viewBox="0 0 120 110" fill="none" aria-hidden="true">
+                    <path d="M12 48C12 44.5 14 41.5 17 39.8L29 33C32.5 31 36.8 33.5 36.8 37.5V67C27 72 19 78.5 13.5 85.5C12.5 82.5 12 79 12 75V48Z" fill="#2A7B73"/>
+                    <path d="M42 24C42 20.5 44 17.3 47 15.6L61 7.6C64.5 5.6 68.8 8.1 68.8 12.1V55.5C59 57.5 50 60.5 42 64.2V24Z" fill="#3B938A"/>
+                    <path d="M74 33C74 29 78.3 26.5 81.8 28.5L96 36.6C99 38.3 101 41.4 101 44.9V54.5C92 53.5 83 53.5 74 54.5V33Z" fill="#79C9A5"/>
+                    <path d="M17 89C32 67 64 57 104 61V69C68 66 42 76 34 102C26.5 101 20.5 96 17 89Z" fill="#2E9B73"/>
+                    <path d="M40 102C47 81 71 73 104 75C102 91 88 102 71 102H40Z" fill="#79C9A5"/>
+                  </svg>
+                </div>
+                <div>
+                  <h1 class="font-display font-extrabold text-base leading-tight">
+                    ${a.mode === 'register' ? 'Crie sua conta no Meu Prefeito' : a.mode === 'forgot' ? 'Recuperar acesso' : 'Bem-vindo de volta'}
+                  </h1>
+                  <p class="text-xs text-white/80 mt-0.5 leading-snug">
+                    ${a.mode === 'register'
+                      ? 'Participe registrando problemas e validando melhorias no seu bairro.'
+                      : a.mode === 'forgot'
+                        ? 'Informe seu e-mail para receber as instruções de redefinição.'
+                        : 'A cidade informa. A comunidade acompanha.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            ${a.contextMessage ? `
+              <div class="p-3 rounded-xl bg-teal-50 border border-resolve-mint text-xs text-resolve-primary flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-resolve-action shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+                <span class="leading-relaxed font-medium">${escapeHtml(a.contextMessage)}</span>
+              </div>
+            ` : ''}
+
+            ${a.mode !== 'forgot' ? `
+              <div class="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border border-resolve-border shadow-xs" role="tablist">
+                <button type="button" onclick="switchAuthMode('login')" role="tab" aria-selected="${a.mode === 'login'}"
+                  class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition ${a.mode === 'login' ? 'bg-resolve-primary text-white shadow-xs' : 'text-resolve-muted hover:text-resolve-text'}">
+                  Entrar
+                </button>
+                <button type="button" onclick="switchAuthMode('register')" role="tab" aria-selected="${a.mode === 'register'}"
+                  class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition ${a.mode === 'register' ? 'bg-resolve-primary text-white shadow-xs' : 'text-resolve-muted hover:text-resolve-text'}">
+                  Criar conta
+                </button>
+              </div>
+            ` : ''}
+
+            <!-- ABA 1: LOGIN -->
+            ${a.mode === 'login' ? `
+              <form onsubmit="handleCitizenLogin(event)" class="bg-white rounded-2xl p-4 border border-resolve-border shadow-card space-y-3.5">
+                <div>
+                  <label for="authLoginEmail" class="block text-xs font-semibold text-resolve-text mb-1">E-mail ou telefone *</label>
+                  <input id="authLoginEmail" type="text" value="${escapeHtml(a.loginEmail)}"
+                    oninput="appState.auth.loginEmail = this.value"
+                    placeholder="seuemail@exemplo.com"
+                    class="w-full px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-base sm:text-sm text-resolve-text focus:outline-none focus:border-resolve-action"/>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="authLoginPassword" class="text-xs font-semibold text-resolve-text">Senha *</label>
+                    <button type="button" onclick="switchAuthMode('forgot')"
+                      class="text-[11px] font-semibold text-resolve-action hover:underline">
+                      Esqueci minha senha
+                    </button>
+                  </div>
+                  <div class="relative">
+                    <input id="authLoginPassword" type="${a.showPassword ? 'text' : 'password'}" value="${escapeHtml(a.loginPassword)}"
+                      oninput="appState.auth.loginPassword = this.value"
+                      placeholder="Digite sua senha"
+                      class="w-full pl-3.5 pr-11 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-base sm:text-sm text-resolve-text focus:outline-none focus:border-resolve-action"/>
+                    <button type="button" onclick="appState.auth.showPassword = !appState.auth.showPassword; renderCitizen();"
+                      aria-label="Mostrar ou ocultar senha"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-resolve-muted hover:text-resolve-text p-1">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit"
+                  class="w-full py-3 px-4 rounded-xl bg-resolve-action hover:bg-resolve-actionHover text-white font-semibold text-sm shadow-sm transition">
+                  Entrar na conta
+                </button>
+              </form>
+
+              <div class="bg-white rounded-2xl p-4 border border-resolve-border shadow-card space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-resolve-text">Acesso rápido (Contas MVP)</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-resolve-bg text-resolve-primary">1 toque</span>
+                </div>
+                <p class="text-[11px] text-resolve-muted leading-relaxed">
+                  Use uma identidade pronta para testar confirmações e validações independentes:
+                </p>
+                <div class="space-y-1.5">
+                  ${appState.users.map(u => `
+                    <button type="button" onclick="loginWithDemoUser('${u.id}')"
+                      class="w-full flex items-center justify-between p-2.5 rounded-xl border border-resolve-border hover:border-resolve-mint bg-resolve-bg/40 hover:bg-resolve-bg text-left transition">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 h-7 rounded-lg bg-resolve-primary text-resolve-mint font-display font-bold text-xs flex items-center justify-center shrink-0">
+                          ${escapeHtml(u.initials)}
+                        </span>
+                        <div class="min-w-0">
+                          <p class="text-xs font-semibold text-resolve-text truncate">${escapeHtml(u.name)}</p>
+                          <p class="text-[11px] text-resolve-muted truncate">${escapeHtml(u.neighborhood)}</p>
+                        </div>
+                      </div>
+                      <span class="text-xs font-semibold text-resolve-action shrink-0">Entrar →</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- ABA 2: CRIAR CONTA (2 PASSOS) -->
+            ${a.mode === 'register' ? `
+              <div class="bg-white rounded-2xl p-4 border border-resolve-border shadow-card space-y-4">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-[11px] font-semibold">
+                    <span class="text-resolve-action uppercase tracking-wider">Passo ${a.registerStep} de 2</span>
+                    <span class="text-resolve-muted">${a.registerStep === 1 ? 'Identificação básica' : 'Bairro e segurança'}</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-resolve-bg rounded-full overflow-hidden">
+                    <div class="h-full bg-resolve-action transition-all duration-300 rounded-full" style="width: ${a.registerStep * 50}%"></div>
+                  </div>
+                </div>
+
+                ${a.registerStep === 1 ? `
+                  <div class="space-y-3.5">
+                    <div>
+                      <label for="regNameInput" class="block text-xs font-semibold text-resolve-text mb-1">Nome completo *</label>
+                      <input id="regNameInput" type="text" value="${escapeHtml(a.regName)}"
+                        oninput="appState.auth.regName = this.value"
+                        placeholder="Ex.: João Pedro Silva"
+                        class="w-full px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-base sm:text-sm text-resolve-text focus:outline-none focus:border-resolve-action"/>
+                      <p class="text-[11px] text-resolve-muted mt-1">Seu nome identifica suas contribuições de forma transparente na comunidade.</p>
+                    </div>
+
+                    <div>
+                      <label for="regEmailInput" class="block text-xs font-semibold text-resolve-text mb-1">E-mail *</label>
+                      <input id="regEmailInput" type="email" value="${escapeHtml(a.regEmail)}"
+                        oninput="appState.auth.regEmail = this.value"
+                        placeholder="voce@exemplo.com"
+                        class="w-full px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-base sm:text-sm text-resolve-text focus:outline-none focus:border-resolve-action"/>
+                    </div>
+
+                    <button type="button" onclick="authNextRegisterStep()"
+                      class="w-full py-3 px-4 rounded-xl bg-resolve-action hover:bg-resolve-actionHover text-white font-semibold text-sm shadow-sm transition">
+                      Continuar
+                    </button>
+                  </div>
+                ` : `
+                  <form onsubmit="handleCitizenRegister(event)" class="space-y-3.5">
+                    <div>
+                      <label for="regNeighborhoodInput" class="block text-xs font-semibold text-resolve-text mb-1">Seu bairro *</label>
+                      <input id="regNeighborhoodInput" type="text" value="${escapeHtml(a.regNeighborhood)}"
+                        oninput="appState.auth.regNeighborhood = this.value"
+                        placeholder="Ex.: Centro, São José, Vila Nova..."
+                        class="w-full px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-base sm:text-sm text-resolve-text focus:outline-none focus:border-resolve-action"/>
+                      <p class="text-[11px] text-resolve-muted mt-1">Usado para priorizar ocorrências próximas à sua região.</p>
+                    </div>
+
+                    <div>
+                      <label for="regPasswordInput" class="block text-xs font-semibold text-resolve-text mb-1">Crie uma senha *</label>
+                      <input id="regPasswordInput" type="${a.showPassword ? 'text' : 'password'}" value="${escapeHtml(a.regPassword)}"
+                        oninput="appState.auth.regPassword = this.value"
+                        placeholder="Mínimo de 6 caracteres"
+                        class="w-full px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-base sm:text-sm text-resolve-text focus:outline-none focus:border-resolve-action"/>
+                    </div>
+
+                    <div>
+                      <label for="regPasswordConfirmInput" class="block text-xs font-semibold text-resolve-text mb-1">Confirme a senha *</label>
+                      <input id="regPasswordConfirmInput" type="${a.showPassword ? 'text' : 'password'}" value="${escapeHtml(a.regPasswordConfirm)}"
+                        oninput="appState.auth.regPasswordConfirm = this.value"
+                        placeholder="Repita a senha"
+                        class="w-full px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-base sm:text-sm text-resolve-text focus:outline-none focus:border-resolve-action"/>
+                    </div>
+
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-resolve-bg/70 border border-resolve-border cursor-pointer">
+                      <input type="checkbox" ${a.regAcceptedTerms ? 'checked' : ''}
+                        onchange="appState.auth.regAcceptedTerms = this.checked"
+                        class="mt-0.5 rounded text-resolve-action focus:ring-resolve-action"/>
+                      <span class="text-[11px] text-resolve-muted leading-snug">
+                        Concordo em participar de forma colaborativa e sei que meus dados pessoais não serão expostos publicamente.
+                      </span>
+                    </label>
+
+                    <div class="flex gap-2 pt-1">
+                      <button type="button" onclick="appState.auth.registerStep = 1; renderCitizen();"
+                        class="flex-1 py-3 px-3 rounded-xl bg-white border border-resolve-border text-resolve-text font-semibold text-xs sm:text-sm hover:bg-resolve-bg transition">
+                        Voltar
+                      </button>
+                      <button type="submit"
+                        class="flex-[2] py-3 px-4 rounded-xl bg-resolve-action hover:bg-resolve-actionHover text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+                        Concluir cadastro
+                      </button>
+                    </div>
+                  </form>
+                `}
+              </div>
+            ` : ''}
+
+            <!-- ABA 3: RECUPERAÇÃO DE SENHA -->
+            ${a.mode === 'forgot' ? `
+              <div class="bg-white rounded-2xl p-4 border border-resolve-border shadow-card space-y-4">
+                ${a.forgotSent ? `
+                  <div class="p-3.5 rounded-xl bg-teal-50 border border-resolve-mint space-y-1.5">
+                    <p class="font-display font-bold text-sm text-resolve-primary">Instruções enviadas!</p>
+                    <p class="text-xs text-resolve-text/90 leading-relaxed">
+                      Se houver uma conta associada a <strong>${escapeHtml(a.forgotEmail)}</strong>, você receberá um link para redefinir sua senha em instantes.
+                    </p>
+                  </div>
+                  <button type="button" onclick="switchAuthMode('login')"
+                    class="w-full py-3 px-4 rounded-xl bg-resolve-primary text-white font-semibold text-sm">
+                    Voltar para o login
+                  </button>
+                ` : `
+                  <form onsubmit="handleForgotPassword(event)" class="space-y-3.5">
+                    <div>
+                      <label for="forgotEmailInput" class="block text-xs font-semibold text-resolve-text mb-1">E-mail cadastrado *</label>
+                      <input id="forgotEmailInput" type="email" value="${escapeHtml(a.forgotEmail)}"
+                        oninput="appState.auth.forgotEmail = this.value"
+                        placeholder="seuemail@exemplo.com"
+                        class="w-full px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-base sm:text-sm text-resolve-text focus:outline-none focus:border-resolve-action"/>
+                    </div>
+                    <button type="submit"
+                      class="w-full py-3 px-4 rounded-xl bg-resolve-action hover:bg-resolve-actionHover text-white font-semibold text-sm shadow-sm transition">
+                      Enviar link de recuperação
+                    </button>
+                    <button type="button" onclick="switchAuthMode('login')"
+                      class="w-full py-2.5 px-4 rounded-xl bg-white border border-resolve-border text-resolve-text font-semibold text-xs">
+                      Voltar para o login
+                    </button>
+                  </form>
+                `}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="text-center pt-2">
+            <button type="button" onclick="navigateCitizen('explore')"
+              class="text-xs font-medium text-resolve-muted hover:text-resolve-primary underline">
+              Explorar ocorrências sem entrar agora
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchAuthMode(mode) {
+      appState.auth.mode = mode;
+      appState.auth.registerStep = 1;
+      appState.auth.forgotSent = false;
+      renderCitizen();
+    }
+
+    function completeAuthSuccess(user, welcomeMessage) {
+      appState.activeUserId = user.id;
+      appState.isAuthenticated = true;
+      appState.auth.contextMessage = '';
+      showToast(welcomeMessage);
+
+      const redirect = appState.postAuthRedirect;
+      appState.postAuthRedirect = null;
+      if (redirect && redirect.route) {
+        if (redirect.route === 'create') {
+          startNewReport();
+        } else {
+          navigateCitizen(redirect.route, redirect.occurrenceId || null);
+        }
+      } else {
+        navigateCitizen('home');
+      }
+    }
+
+    function handleCitizenLogin(event) {
+      event.preventDefault();
+      const email = appState.auth.loginEmail.trim().toLowerCase();
+      const pass = appState.auth.loginPassword.trim();
+
+      if (!email || !pass) {
+        showToast('Informe seu e-mail e sua senha para entrar.', 'warning');
+        return;
+      }
+
+      const matchedUser = appState.users.find(u =>
+        (u.email && u.email.toLowerCase() === email) ||
+        u.name.toLowerCase() === email
+      ) || appState.users[0];
+
+      completeAuthSuccess(matchedUser, `Bem-vindo(a) de volta, ${matchedUser.name}!`);
+    }
+
+    function loginWithDemoUser(userId) {
+      const user = appState.users.find(u => u.id === userId) || appState.users[0];
+      completeAuthSuccess(user, `Conectado como ${user.name}.`);
+    }
+
+    function authNextRegisterStep() {
+      const a = appState.auth;
+      if (!a.regName.trim() || a.regName.trim().length < 3) {
+        showToast('Informe seu nome completo para continuar.', 'warning');
+        return;
+      }
+      if (!a.regEmail.trim() || !a.regEmail.includes('@')) {
+        showToast('Informe um endereço de e-mail válido.', 'warning');
+        return;
+      }
+      a.registerStep = 2;
+      renderCitizen();
+    }
+
+    function handleCitizenRegister(event) {
+      event.preventDefault();
+      const a = appState.auth;
+
+      if (!a.regNeighborhood.trim()) {
+        showToast('Informe o bairro onde você mora.', 'warning');
+        return;
+      }
+      if (!a.regPassword || a.regPassword.length < 6) {
+        showToast('Crie uma senha com pelo menos 6 caracteres.', 'warning');
+        return;
+      }
+      if (a.regPassword !== a.regPasswordConfirm) {
+        showToast('As senhas digitadas não coincidem.', 'warning');
+        return;
+      }
+      if (!a.regAcceptedTerms) {
+        showToast('Confirme o aceite de participação e privacidade.', 'warning');
+        return;
+      }
+
+      const cleanName = a.regName.trim();
+      const newUser = {
+        id: 'usr-' + Date.now(),
+        name: cleanName,
+        email: a.regEmail.trim().toLowerCase(),
+        initials: getInitials(cleanName),
+        role: 'Cidadão',
+        neighborhood: a.regNeighborhood.trim()
+      };
+
+      appState.users.push(newUser);
+      a.regName = '';
+      a.regEmail = '';
+      a.regNeighborhood = '';
+      a.regPassword = '';
+      a.regPasswordConfirm = '';
+      a.registerStep = 1;
+
+      completeAuthSuccess(newUser, `Conta criada com sucesso! Bem-vindo(a), ${newUser.name}.`);
+    }
+
+    function handleForgotPassword(event) {
+      event.preventDefault();
+      if (!appState.auth.forgotEmail.trim() || !appState.auth.forgotEmail.includes('@')) {
+        showToast('Informe um e-mail válido para recuperar o acesso.', 'warning');
+        return;
+      }
+      appState.auth.forgotSent = true;
+      renderCitizen();
+    }
+
+    /* =========================================================================
+       7. PAINEL ADMINISTRATIVO (GERENCIAMENTO, SOLUÇÃO E CONTESTAÇÕES)
+       ========================================================================= */
+    function renderAdmin() {
+      const container = document.getElementById('adminContent');
+      if (!container) return;
+
+      const all = appState.occurrences;
+      const counts = {
+        total: all.length,
+        Recebida: all.filter(o => o.status === 'Recebida').length,
+        'Em análise': all.filter(o => o.status === 'Em análise').length,
+        'Em execução': all.filter(o => o.status === 'Em execução').length,
+        'Aguardando validação': all.filter(o => o.status === 'Aguardando validação').length,
+        Contestada: all.filter(o => o.status === 'Contestada').length,
+        Validada: all.filter(o => o.status === 'Validada').length
+      };
+
+      const filtered = all.filter(o => {
+        const matchesSearch = !appState.adminSearch.trim() ||
+          o.title.toLowerCase().includes(appState.adminSearch.toLowerCase()) ||
+          o.neighborhood.toLowerCase().includes(appState.adminSearch.toLowerCase()) ||
+          o.id.toLowerCase().includes(appState.adminSearch.toLowerCase());
+        const matchesCat = appState.adminCategory === 'all' || o.categoryId === appState.adminCategory;
+        const matchesStatus = appState.adminStatus === 'all' || o.status === appState.adminStatus;
+        return matchesSearch && matchesCat && matchesStatus;
+      });
+
+      const kpis = [
+        { key: 'all', label: 'Total', value: counts.total },
+        { key: 'Recebida', label: 'Recebidas', value: counts['Recebida'] },
+        { key: 'Em análise', label: 'Em análise', value: counts['Em análise'] },
+        { key: 'Em execução', label: 'Em execução', value: counts['Em execução'] },
+        { key: 'Aguardando validação', label: 'Aguard. validação', value: counts['Aguardando validação'] },
+        { key: 'Contestada', label: 'Contestadas', value: counts['Contestada'] },
+        { key: 'Validada', label: 'Validadas', value: counts['Validada'] }
+      ];
+
+      container.innerHTML = `
+        <div class="space-y-5 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-resolve-primary">Painel Administrativo — Gestão Urbana</h1>
+              <p class="text-xs sm:text-sm text-resolve-muted">Analise registros, apresente soluções com evidências e acompanhe a validação comunitária.</p>
+            </div>
+            <button onclick="switchMode('citizen')"
+              class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-white border border-resolve-border text-xs font-semibold text-resolve-primary hover:bg-resolve-bg transition">
+              ← Voltar para visão do Cidadão
+            </button>
+          </div>
+
+          <!-- 7 Indicadores Operacionais (Clicáveis para filtrar) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+            ${kpis.map(k => {
+              const active = appState.adminStatus === k.key;
+              return `
+                <button onclick="appState.adminStatus='${k.key}'; renderAdmin();"
+                  class="p-3 rounded-2xl border text-left transition ${active ? 'bg-resolve-primary text-white border-resolve-primary shadow-card' : 'bg-white text-resolve-text border-resolve-border hover:border-resolve-mint'}">
+                  <span class="font-display font-extrabold text-xl block">${k.value}</span>
+                  <span class="text-[11px] font-medium ${active ? 'text-resolve-mint' : 'text-resolve-muted'}">${k.label}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Filtros e Busca -->
+          <div class="bg-white rounded-2xl p-4 border border-resolve-border shadow-card flex flex-col sm:flex-row gap-3">
+            <input type="text" value="${escapeHtml(appState.adminSearch)}"
+              oninput="appState.adminSearch = this.value; renderAdmin();"
+              placeholder="Buscar por código, título ou bairro..."
+              class="flex-1 px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-sm text-resolve-text focus:outline-none focus:border-resolve-action"/>
+
+            <select onchange="appState.adminCategory = this.value; renderAdmin();"
+              class="px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-sm text-resolve-text">
+              <option value="all" ${appState.adminCategory === 'all' ? 'selected' : ''}>Todas as categorias</option>
+              ${CATEGORIES.map(c => `<option value="${c.id}" ${appState.adminCategory === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}
+            </select>
+
+            <select onchange="appState.adminStatus = this.value; renderAdmin();"
+              class="px-3.5 py-2.5 bg-resolve-bg/50 border border-resolve-border rounded-xl text-sm text-resolve-text">
+              <option value="all" ${appState.adminStatus === 'all' ? 'selected' : ''}>Todas as situações</option>
+              ${['Recebida', 'Em análise', 'Em execução', 'Aguardando validação', 'Contestada', 'Validada'].map(st => `<option value="${st}" ${appState.adminStatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </div>
+
+          <!-- Tabela / Lista de Gerenciamento -->
+          <div class="bg-white rounded-2xl border border-resolve-border shadow-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-resolve-bg/80 border-b border-resolve-border text-[11px] font-bold uppercase tracking-wider text-resolve-muted">
+                    <th class="py-3 px-4">Ocorrência</th>
+                    <th class="py-3 px-4">Bairro / Local</th>
+                    <th class="py-3 px-4">Apoios</th>
+                    <th class="py-3 px-4">Situação</th>
+                    <th class="py-3 px-4 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-resolve-border text-xs sm:text-sm">
+                  ${filtered.map(occ => {
+                    const cat = getCategory(occ.categoryId);
+                    return `
+                      <tr class="hover:bg-resolve-bg/30 transition">
+                        <td class="py-3.5 px-4">
+                          <div class="flex items-center gap-3">
+                            <img src="${occ.photoBefore}" alt="" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-resolve-border"/>
+                            <div class="min-w-0">
+                              <span class="text-[11px] font-semibold text-resolve-action block">${occ.id} • ${escapeHtml(cat.label)}</span>
+                              <p class="font-display font-bold text-resolve-text truncate max-w-xs">${escapeHtml(occ.title)}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs text-resolve-muted">
+                          <strong class="text-resolve-text block">${escapeHtml(occ.neighborhood)}</strong>
+                          <span>${escapeHtml(occ.createdAt)}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs font-semibold text-resolve-text">
+                          ${occ.confirmationsCount} cidadãos
+                        </td>
+                        <td class="py-3.5 px-4">
+                          ${renderStatusBadge(occ.status, 'xs')}
+                        </td>
+                        <td class="py-3.5 px-4 text-right">
+                          <div class="inline-flex flex-wrap justify-end gap-1.5">
+                            <button onclick="openAdminManageModal('${occ.id}')"
+                              class="px-3 py-1.5 rounded-lg bg-resolve-primary hover:bg-resolve-action text-white text-xs font-semibold transition">
+                              Gerenciar
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAdminManageModal(occId) {
+      const occ = appState.occurrences.find(o => o.id === occId);
+      if (!occ) return;
+
+      openAdminModal(`
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-2 border-b border-resolve-border pb-3">
+            <div>
+              <span class="text-xs font-bold text-resolve-action">${occ.id} • ${escapeHtml(occ.neighborhood)}</span>
+              <h2 class="font-display font-bold text-base sm:text-lg text-resolve-text">${escapeHtml(occ.title)}</h2>
+            </div>
+            <button onclick="closeAdminModal()" class="text-xs font-semibold text-resolve-muted hover:text-resolve-text p-1">Fechar</button>
+          </div>
+
+          <div class="flex items-center justify-between bg-resolve-bg p-3 rounded-xl">
+            <span class="text-xs font-semibold text-resolve-text">Situação atual:</span>
+            ${renderStatusBadge(occ.status)}
+          </div>
+
+          <p class="text-xs text-resolve-text/90 leading-relaxed">${escapeHtml(occ.description)}</p>
+
+          <!-- Se houver contestação, exibir detalhes e ações de retorno -->
+          ${occ.contestation ? `
+            <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2">
+              <p class="font-display font-bold text-xs text-rose-900">Contestação da comunidade (${escapeHtml(occ.contestation.contestedBy)})</p>
+              <p class="text-xs text-rose-800">${escapeHtml(occ.contestation.reason)}</p>
+              <div class="flex gap-2 pt-1">
+                <button onclick="adminUpdateStatus('${occ.id}', 'Em análise', 'Contestação acolhida: ocorrência retornada para nova vistoria técnica.')"
+                  class="flex-1 py-2 px-3 rounded-lg bg-amber-600 text-white text-xs font-semibold">
+                  Retornar para Análise
+                </button>
+                <button onclick="adminUpdateStatus('${occ.id}', 'Em execução', 'Equipe reenviada ao local para correção complementar.')"
+                  class="flex-1 py-2 px-3 rounded-lg bg-blue-600 text-white text-xs font-semibold">
+                  Retornar para Execução
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Fluxo de Andamento Administrativo -->
+          <div class="space-y-2">
+            <span class="text-xs font-bold text-resolve-text block">Atualizar andamento</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="adminUpdateStatus('${occ.id}', 'Em análise', 'Ocorrência recebida e encaminhada para análise técnica.')"
+                class="py-2.5 px-3 rounded-xl border border-resolve-border hover:bg-resolve-bg text-xs font-semibold text-resolve-text">
+                Marcar Em análise
+              </button>
+              <button onclick="adminUpdateStatus('${occ.id}', 'Em execução', 'Ordem de serviço emitida e equipe em campo.')"
+                class="py-2.5 px-3 rounded-xl border border-resolve-border hover:bg-resolve-bg text-xs font-semibold text-resolve-text">
+                Marcar Em execução
+              </button>
+            </div>
+          </div>
+
+          <!-- Registrar Solução e Encaminhar para Validação Comunitária -->
+          <form onsubmit="adminSubmitSolution(event, '${occ.id}')" class="p-3.5 rounded-2xl bg-[#EBF7F1] border border-resolve-mint space-y-3">
+            <div>
+              <h3 class="font-display font-bold text-sm text-resolve-primary">Registrar solução (encaminha para validação)</h3>
+              <p class="text-[11px] text-resolve-muted">A ocorrência não é encerrada automaticamente: ela passa a aguardar validação dos cidadãos.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-resolve-text mb-1">Descrição do serviço executado *</label>
+              <textarea id="adminSolDesc" rows="2"
+                placeholder="Ex.: Pavimentação recomposta e sinalização liberada."
+                class="w-full px-3 py-2 bg-white border border-resolve-border rounded-xl text-xs sm:text-sm text-resolve-text"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-resolve-text mb-1">Evidência fotográfica posterior</label>
+              <select id="adminSolPhoto" class="w-full px-3 py-2 bg-white border border-resolve-border rounded-xl text-xs text-resolve-text">
+                <option value="${SAMPLE_PHOTOS.buracoDepois}">Foto posterior: Via asfaltada e nivelada</option>
+                <option value="${SAMPLE_PHOTOS.iluminacaoDepois}">Foto posterior: Iluminação pública restabelecida</option>
+              </select>
+            </div>
+            <button type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-resolve-action hover:bg-resolve-actionHover text-white text-xs font-semibold shadow-xs">
+              Registrar solução e enviar para validação comunitária
+            </button>
+          </form>
+        </div>
+      `);
+    }
+
+    function adminUpdateStatus(occId, newStatus, note) {
+      const occ = appState.occurrences.find(o => o.id === occId);
+      if (!occ) return;
+
+      occ.status = newStatus;
+      occ.timeline.push({
+        status: newStatus,
+        date: 'Agora mesmo',
+        actor: 'Gestão Urbana (Admin)',
+        note
+      });
+
+      closeAdminModal();
+      renderAll();
+      showToast(`Situação atualizada para "${newStatus}".`);
+    }
+
+    function adminSubmitSolution(event, occId) {
+      event.preventDefault();
+      const occ = appState.occurrences.find(o => o.id === occId);
+      const desc = document.getElementById('adminSolDesc')?.value.trim();
+      const photoAfter = document.getElementById('adminSolPhoto')?.value || SAMPLE_PHOTOS.buracoDepois;
+
+      if (!desc) {
+        showToast('Descreva a solução executada antes de enviar.', 'warning');
+        return;
+      }
+      if (!occ) return;
+
+      occ.status = 'Aguardando validação';
+      occ.contestation = null;
+      occ.solution = {
+        description: desc,
+        photoAfter,
+        submittedAt: 'Agora mesmo',
+        submittedBy: 'Gestão Urbana (Admin)',
+        validatedByUserIds: []
+      };
+      occ.timeline.push({
+        status: 'Aguardando validação',
+        date: 'Agora mesmo',
+        actor: 'Gestão Urbana (Admin)',
+        note: `Solução apresentada: ${desc}. Aguardando validação da comunidade.`
+      });
+
+      closeAdminModal();
+      renderAll();
+      showToast('Solução registrada! Aguardando validação comunitária.');
+    }
+
+    /* =========================================================================
+       8. INICIALIZAÇÃO SEGURA NO WINDOW.ONLOAD
+       ========================================================================= */
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>
