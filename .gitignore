@@ -1,0 +1,10 @@
+.env
+node_modules/
+dist/
+uploads/*.jpg
+uploads/*.png
+uploads/*.webp
+*.db
+*.db-journal
+
+/src/generated/prisma

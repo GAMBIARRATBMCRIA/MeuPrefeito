@@ -1,0 +1,127 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  CITIZEN
+  ADMIN
+}
+
+enum OccurrenceStatus {
+  RECEBIDA
+  EM_ANALISE
+  EM_EXECUCAO
+  AGUARDANDO_VALIDACAO
+  VALIDADA
+  CONTESTADA
+}
+
+enum ValidationDecision {
+  RESOLVIDO
+  AINDA_EXISTE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(CITIZEN)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  occurrences           Occurrence[]
+  confirmations         OccurrenceConfirmation[]
+  historyEntries        OccurrenceHistory[]
+  resolutions           Resolution[]
+  resolutionValidations ResolutionValidation[]
+}
+
+model Category {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+
+  occurrences Occurrence[]
+}
+
+model Occurrence {
+  id           String           @id @default(cuid())
+  title        String
+  description  String
+  categoryId   String
+  imageUrl     String?
+  latitude     Float?
+  longitude    Float?
+  address      String?
+  neighborhood String?
+  status       OccurrenceStatus @default(RECEBIDA)
+  reporterId   String
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  category      Category                 @relation(fields: [categoryId], references: [id])
+  reporter      User                     @relation(fields: [reporterId], references: [id])
+  confirmations OccurrenceConfirmation[]
+  history       OccurrenceHistory[]
+  resolutions   Resolution[]
+}
+
+model OccurrenceConfirmation {
+  id           String   @id @default(cuid())
+  occurrenceId String
+  userId       String
+  createdAt    DateTime @default(now())
+
+  occurrence Occurrence @relation(fields: [occurrenceId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id])
+
+  @@unique([occurrenceId, userId])
+}
+
+model OccurrenceHistory {
+  id             String            @id @default(cuid())
+  occurrenceId   String
+  previousStatus OccurrenceStatus?
+  newStatus      OccurrenceStatus
+  description    String?
+  changedById    String
+  createdAt      DateTime          @default(now())
+
+  occurrence Occurrence @relation(fields: [occurrenceId], references: [id], onDelete: Cascade)
+  changedBy  User       @relation(fields: [changedById], references: [id])
+}
+
+model Resolution {
+  id               String   @id @default(cuid())
+  occurrenceId     String
+  description      String
+  evidenceImageUrl String?
+  adminId          String
+  createdAt        DateTime @default(now())
+
+  occurrence  Occurrence             @relation(fields: [occurrenceId], references: [id])
+  admin       User                   @relation(fields: [adminId], references: [id])
+  validations ResolutionValidation[]
+}
+
+model ResolutionValidation {
+  id               String             @id @default(cuid())
+  resolutionId     String
+  userId           String
+  decision         ValidationDecision
+  justification    String?
+  evidenceImageUrl String?
+  createdAt        DateTime           @default(now())
+
+  resolution Resolution @relation(fields: [resolutionId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id])
+
+  @@unique([resolutionId, userId])
+}
