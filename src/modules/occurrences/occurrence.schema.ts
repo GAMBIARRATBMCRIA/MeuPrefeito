@@ -4,7 +4,7 @@ export const createOccurrenceSchema = z.object({
   title: z.string().min(3).max(200),
   description: z.string().min(10).max(2000),
   categoryId: z.string().min(1),
-  imageUrl: z.string().url().optional(),
+  imageUrl: z.string().regex(/^\/uploads\/[\w.-]+$/).or(z.string().url()).optional(),
   latitude: z.number().optional(),
   longitude: z.number().optional(),
   address: z.string().optional(),

@@ -48,7 +48,11 @@ export async function list({ category, status, neighborhood, search, page, limit
   const [data, total] = await Promise.all([
     prisma.occurrence.findMany({
       where,
-      include: { category: true, reporter: { select: { id: true, name: true } } },
+      include: {
+        category: true,
+        reporter: { select: { id: true, name: true } },
+        _count: { select: { confirmations: true } },
+      },
       orderBy: { createdAt: 'desc' },
       skip,
       take: limit,
@@ -57,7 +61,7 @@ export async function list({ category, status, neighborhood, search, page, limit
   ]);
 
   return {
-    data,
+    data: data.map(({ _count, ...o }) => ({ ...o, confirmationCount: _count.confirmations })),
     pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
   };
 }
@@ -69,16 +73,36 @@ export async function findById(id: string) {
       category: true,
       reporter: { select: { id: true, name: true, email: true, role: true } },
       _count: { select: { confirmations: true } },
-      resolutions: { orderBy: { createdAt: 'desc' }, take: 1 },
+      resolutions: {
+        orderBy: { createdAt: 'desc' },
+        take: 1,
+        include: {
+          validations: {
+            where: { decision: 'AINDA_EXISTE' },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+            select: { justification: true, createdAt: true, user: { select: { id: true, name: true } } },
+          },
+        },
+      },
     },
   });
   if (!occurrence) throw new AppError('Ocorrência não encontrada.', 404, 'NOT_FOUND');
 
   const { resolutions, _count, ...rest } = occurrence;
+  const latest = resolutions[0];
+  let resolution = null;
+  let contestation = null;
+  if (latest) {
+    const { validations, ...res } = latest;
+    resolution = res;
+    contestation = validations[0] ?? null;
+  }
   return {
     ...rest,
     confirmationCount: _count.confirmations,
-    resolution: resolutions[0] ?? null,
+    resolution,
+    contestation,
   };
 }
 
@@ -89,7 +113,7 @@ export async function findForMap({ category, status }: { category?: string; stat
 
   return prisma.occurrence.findMany({
     where,
-    select: { id: true, title: true, status: true, latitude: true, longitude: true, category: { select: { slug: true } } },
+    select: { id: true, title: true, status: true, latitude: true, longitude: true, neighborhood: true, category: { select: { slug: true } } },
   });
 }
 
