@@ -51,6 +51,17 @@ describe('POST /api/v1/occurrences', () => {
     expect(res.body.neighborhood).toBe('Centro');
   });
 
+  it('imageUrl relativo /uploads/... → 201', async () => {
+    const res = await request(app).post('/api/v1/occurrences').set('Authorization', `Bearer ${token}`).send({ ...occBody(), imageUrl: '/uploads/abc.jpg' });
+    expect(res.status).toBe(201);
+    expect(res.body.imageUrl).toBe('/uploads/abc.jpg');
+  });
+
+  it('imageUrl inválido → 422', async () => {
+    const res = await request(app).post('/api/v1/occurrences').set('Authorization', `Bearer ${token}`).send({ ...occBody(), imageUrl: 'abc' });
+    expect(res.status).toBe(422);
+  });
+
   it('categoryId inexistente → 404', async () => {
     const res = await request(app).post('/api/v1/occurrences').set('Authorization', `Bearer ${token}`).send({ ...occBody(), categoryId: 'nonexistent-id-00000000' });
     expect(res.status).toBe(404);
@@ -65,6 +76,14 @@ describe('GET /api/v1/occurrences', () => {
     expect(res.body).toHaveProperty('data');
     expect(res.body).toHaveProperty('pagination');
     expect(res.body.data[0]).toHaveProperty('neighborhood');
+  });
+
+  it('cada item traz confirmationCount numérico', async () => {
+    await request(app).post('/api/v1/occurrences').set('Authorization', `Bearer ${token}`).send(occBody());
+    const res = await request(app).get('/api/v1/occurrences');
+    expect(res.status).toBe(200);
+    expect(res.body.data.length).toBeGreaterThan(0);
+    for (const o of res.body.data) expect(typeof o.confirmationCount).toBe('number');
   });
 
   it('filtro por neighborhood → retorna apenas ocorrências do bairro', async () => {
@@ -90,6 +109,7 @@ describe('GET /api/v1/occurrences/map', () => {
     const res = await request(app).get('/api/v1/occurrences/map');
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body[0]).toMatchObject({ latitude: -23.5, longitude: -46.6, neighborhood: 'Centro' });
   });
 });
 

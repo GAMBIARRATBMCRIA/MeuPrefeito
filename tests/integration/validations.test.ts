@@ -116,6 +116,8 @@ describe('Fluxo de contestação → CONTESTADA', () => {
 
     const occ = await request(app).get(`/api/v1/occurrences/${occurrenceId}`);
     expect(occ.body.status).toBe('CONTESTADA');
+    expect(occ.body.contestation.justification).toBe('Ainda está lá, confirmei pessoalmente.');
+    expect(occ.body.contestation.user.name).toBe('Citizen2');
   });
 
   it('AINDA_EXISTE sem justification → 422', async () => {
@@ -128,6 +130,45 @@ describe('Fluxo de contestação → CONTESTADA', () => {
       .set('Authorization', `Bearer ${citizen2Token}`)
       .send({ decision: 'AINDA_EXISTE' });
     expect(vote.status).toBe(422);
+  });
+});
+
+describe('Leitura com token opcional', () => {
+  it('votedByMe reflete o usuário do token', async () => {
+    await advanceToExecucao();
+    await request(app).post(`/api/v1/admin/occurrences/${occurrenceId}/resolution`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ description: 'Reparo executado.' });
+    await request(app).post(`/api/v1/occurrences/${occurrenceId}/validations`)
+      .set('Authorization', `Bearer ${citizen2Token}`)
+      .send({ decision: 'RESOLVIDO' });
+
+    const withToken = await request(app).get(`/api/v1/occurrences/${occurrenceId}/validations`)
+      .set('Authorization', `Bearer ${citizen2Token}`);
+    expect(withToken.status).toBe(200);
+    expect(withToken.body.votedByMe).toBe(true);
+
+    const anon = await request(app).get(`/api/v1/occurrences/${occurrenceId}/validations`);
+    expect(anon.status).toBe(200);
+    expect(anon.body.votedByMe).toBe(false);
+
+    const badToken = await request(app).get(`/api/v1/occurrences/${occurrenceId}/validations`)
+      .set('Authorization', 'Bearer invalido');
+    expect(badToken.status).toBe(200);
+    expect(badToken.body.votedByMe).toBe(false);
+  });
+
+  it('confirmedByMe reflete o usuário do token', async () => {
+    const conf = await request(app).post(`/api/v1/occurrences/${occurrenceId}/confirmations`)
+      .set('Authorization', `Bearer ${citizen2Token}`);
+    expect(conf.status).toBe(201);
+
+    const withToken = await request(app).get(`/api/v1/occurrences/${occurrenceId}/confirmations`)
+      .set('Authorization', `Bearer ${citizen2Token}`);
+    expect(withToken.body.confirmedByMe).toBe(true);
+
+    const anon = await request(app).get(`/api/v1/occurrences/${occurrenceId}/confirmations`);
+    expect(anon.body.confirmedByMe).toBe(false);
   });
 });
 
